@@ -1,4 +1,4 @@
-﻿import { it, expect, afterEach } from 'vitest'
+import { it, expect, afterEach } from 'vitest'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ it.each([
   'a.ts',
   'bin.js',
 ])('rejects %s in a release', (name) => {
-  const dir = mkdtempSync(join(tmpdir(), 'emberwake-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'fault-test-'))
   dirs.push(dir)
   writeFileSync(join(dir, name), 'MZ')
   expect(() => validate(dir)).toThrow(/Forbidden|Unsupported|Native/)

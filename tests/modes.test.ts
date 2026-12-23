@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest'
-import { PushBoard, overhead, aim, tapTarget } from '../src/game/modes'
+import { PushBoard, overhead, aim, tapTarget } from '../src/api'
 it('pushes, solves, rejects row wrapping and undoes', () => {
   const board = new PushBoard(3, 2, 0, new Set(), new Set([1]), new Set([2]))
   expect(board.step(1, 0)).toBe(true)

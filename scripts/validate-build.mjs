@@ -1,4 +1,4 @@
-﻿import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 const safe = /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/
 const allowed = /\.(?:html|css|js|webmanifest|json|svg|png|webp|avif|woff2?|ogg|aac|wav|wasm)$/i
@@ -39,15 +39,6 @@ export function validate(base = 'dist') {
     'service-worker.js',
     'manifest.webmanifest',
     'notices.html',
-    'assets/objects.json',
-    'assets/objects.png',
-    'assets/tiles.png',
-    'assets/coast.json',
-    'assets/runner.png',
-    'assets/sage.png',
-    'assets/sunset.png',
-    'assets/island.png',
-    'assets/cliff.png',
   ])
     check(required)
   for (const [name, bytes] of Object.entries(files)) {

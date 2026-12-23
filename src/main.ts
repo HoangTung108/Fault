@@ -1,4 +1,4 @@
-import './ui/style.css'
+﻿import './starter/style.css'
 const fail = () => {
   document.querySelector<HTMLElement>('#unsupported-browser')!.hidden = false
 }

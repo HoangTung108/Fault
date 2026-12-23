@@ -1,35 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
-    />
-    <meta name="theme-color" content="#13182e" />
-    <meta
-      name="description"
-      content="Emberwake — a pixel art adventure across the drowned islands. Gather sparks and light the beacon."
-    />
-    <title>Emberwake • The Drowned Coast</title>
-    <link rel="icon" href="./icons/fire.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fault • Kiểm thử 2D</title>
+    <meta name="description" content="Môi trường kiểm thử các module game 2D của Fault" />
+    <meta name="theme-color" content="#0d151e" />
+    <link rel="icon" href="./icons/fault.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
-    <noscript>Enable JavaScript to play Emberwake.</noscript>
-    <main id="app" aria-label="Emberwake">
-      <section id="game-loading" role="status" aria-live="polite">
-        <h1>Emberwake</h1>
-        <progress aria-label="Loading game" max="100" value="0"></progress>
-        <p>Preparing the coast…</p>
+    <main>
+      <header>
+        <h1>FAULT <small>/ 2D</small></h1>
+        <span id="status"></span>
+      </header>
+      <section>
+        <div class="bar"><strong>Kiểm thử chuyển động</strong><span id="box-position" aria-label="Vị trí khối cam"></span><output aria-label="Vị trí nhân vật">X 144 Y 360</output></div>
+        <div id="stage" aria-label="Vùng kiểm thử"><span id="loading">Đang khởi tạo…</span></div>
       </section>
-      <section id="unsupported-browser" role="alert" hidden>
-        Unable to start. Check your connection or update your browser.
-        <a href="./index.html">Retry</a>
-      </section>
-      <div id="game-container" tabindex="-1" aria-label="Game canvas"></div>
-      <div id="ui"></div>
-      <output aria-live="polite"></output>
+      <div class="bar">
+        <div class="group">
+          <button id="pause">Tạm dừng</button><button id="reset">Đặt lại</button
+          ><button id="save">Lưu vị trí</button>
+        </div>
+        <span role="status" id="notice"></span>
+      </div>
+      <div class="group controls">
+        <button data-action="left" aria-label="Trái">←</button
+        ><button data-action="right" aria-label="Phải">→</button
+        ><button data-action="jump">Nhảy</button><button data-action="dash">Lướt</button>
+      </div>
+      <p>Nhấp khối cam để bật lên · Kéo và thả để thử trọng lực và độ nảy</p>
+      <p>Nhấp nền để đi tới điểm chọn · Giữ và kéo nhân vật xanh để đổi vị trí</p>
+      <p>A / D di chuyển · Shift chạy · Space nhảy · K lướt · Esc tạm dừng</p>
+      <noscript>Hãy bật JavaScript để chạy ứng dụng.</noscript>
+      <p role="alert" hidden id="unsupported-browser">
+        Không thể khởi tạo. <a href="./index.html">Thử lại</a>
+      </p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

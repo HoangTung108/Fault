@@ -47,141 +47,101 @@ try {
     }
   })
   page.on('response', (r) => {
-    if (r.status() >= 400) console.error(r.url())
+    if (r.status() >= 400) errors.push(r.url())
   })
   page.setDefaultTimeout(5500)
-  const click = (text) => page.getByRole('button', { name: text, exact: true }).click()
+
   await page.goto(url)
-  await page.locator('.home').waitFor()
-  await page.waitForTimeout(650)
-  await page.screenshot({ path: '.preview-menu.png' })
-  await click('Start adventure')
-  await page.locator('.hud').waitFor()
-  await page.waitForTimeout(700)
-  await page.screenshot({ path: '.preview-game.png' })
-  console.log('Game loaded')
+  const ready = () => page.locator('#status[data-state=running]').waitFor()
+  await ready()
   await page.keyboard.down('d')
-  await page.waitForFunction(() => document.querySelector('.prompt')?.textContent.includes('Talk'))
-  await page.keyboard.up('d')
-  await page.keyboard.press('e')
-  await click('Skip')
-  await click('I’ll help')
-  await page.getByText('Gather sparks 0/3').waitFor()
-  await page.keyboard.press('Escape')
-  await click('Save progress')
-  await click('Main menu')
-  await click('EN')
-  await page.getByText('Tiếp tục').waitFor()
-  await page.reload()
-  await click('VI')
-  await click('Continue')
-  await page.getByText('Gather sparks 0/3').waitFor()
-  for (let i = 0; i < 3; i++) {
-    await click('Pause')
-    await click('Restart level')
-    await click('Confirm')
-    await page.getByText('Visit the keeper').waitFor()
-    await page.waitForTimeout(160)
-  }
-  await page.evaluate(() => {
-    window.keys = new Set()
-    navigator.getGamepads = () => [
-      {
-        axes: [0, 0],
-        buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: window.keys.has(i) })),
-      },
-    ]
-  })
-  async function pad(i) {
-    await page.evaluate((i) => window.keys.add(i), i)
-    await page.waitForTimeout(125)
-    await page.evaluate((i) => window.keys.delete(i), i)
-    await page.waitForTimeout(125)
-  }
-  await pad(9)
-  await page.getByText('Paused', { exact: true }).waitFor()
-  await pad(13)
-  await pad(0)
-  await page.locator('.grid').waitFor()
-  await pad(1)
-  await pad(1)
-  await page.locator('.hud').waitFor()
-  console.log(
-    'Keyboard, dialogue, save, restore, languages, restarts and simulated controller passed',
+  await page.waitForFunction(
+    () => Number(document.querySelector('output').textContent.split(' ')[1]) > 160,
   )
-  if (process.env.ROUTE) {
-    const key = page.keyboard
-    const prompt = (label) =>
-      page.waitForFunction(
-        (label) => document.querySelector('.prompt')?.textContent.includes(label),
-        label,
-        { timeout: 15000 },
-      )
-    const go = async () => {
-      for (const code of ['d', 'j', 'Shift']) await key.down(code)
-    }
-    const stop = async () => {
-      for (const code of ['d', 'j', 'Shift', 'Space']) await key.up(code)
-    }
-    await key.down('d')
-    await prompt('Talk')
-    await key.up('d')
-    await key.press('e')
-    await click('Skip')
-    await click('I’ll help')
-    await go()
-    await page.waitForFunction(
-      () => JSON.parse(localStorage.getItem('ew.slot1'))?.checkpoint >= 0,
-      null,
-      { timeout: 15000 },
+  await page.keyboard.up('d')
+  await page.keyboard.press('Escape')
+  await page.locator('#status[data-state=paused]').waitFor()
+  const position = await page.locator('output').textContent()
+  await page.locator('#save').click()
+  await page.waitForFunction(() => !!localStorage.getItem('fault-starter.1'))
+  await page.reload()
+  await ready()
+  await page.waitForFunction((t) => document.querySelector('output').textContent === t, position)
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#reset').click()
+    await page.waitForFunction(() =>
+      document.querySelector('output').textContent.startsWith('X 144 '),
     )
-    await key.down('Space')
-    await prompt('Pull lever')
-    await stop()
-    await key.press('e')
-    await page.getByText('Gate powered').waitFor()
-    await key.down('d')
-    await prompt('Talk')
-    await key.up('d')
-    await key.press('e')
-    await click('Skip')
-    await click('Take key')
-    await key.down('d')
-    await prompt('Open gate')
-    await key.press('e')
-    await page.getByText('Beacon lit').waitFor()
-    await stop()
-    console.log('End-to-end coast clear passed')
+    await page.keyboard.press('Escape')
+    await page.locator('#status[data-state=paused]').waitFor()
+    await page.locator('#pause').click()
+    await ready()
   }
+  const canvas = await page.locator('canvas').boundingBox()
+  const x = (n) => canvas.x + (n * canvas.width) / 960
+  const y = (n) => canvas.y + (n * canvas.height) / 480
+  const at = (px, py) =>
+    page.waitForFunction(
+      ([px, py]) => {
+        const [a, b] = document.querySelector('output').textContent.match(/\d+/g).map(Number)
+        return Math.abs(a - px) <= 2 && Math.abs(b - py) <= 2
+      },
+      [px, py],
+    )
+  await page.mouse.click(x(208), y(300))
+  await at(208, 360)
+  await page.mouse.move(x(208), y(344))
+  await page.mouse.down()
+  await page.mouse.move(x(520), y(184), { steps: 6 })
+  await at(520, 200)
+  await page.mouse.up()
+  await at(520, 360)
+  await page.mouse.move(x(520), y(344))
+  await page.mouse.down()
+  await page.mouse.move(canvas.x - 5, y(220))
+  await page.mouse.up()
+  await at(14, 360)
+  console.log('Mouse click, drag, gravity and capture outside canvas passed')
+  const boxAt = (px, py) =>
+    page.waitForFunction(
+      ([px, py]) => {
+        const [a, b] = document.querySelector('#box-position').textContent.match(/\d+/g).map(Number)
+        return Math.abs(a - px) <= 2 && Math.abs(b - py) <= 2
+      },
+      [px, py],
+    )
+  await boxAt(756, 340)
+  await page.waitForTimeout(800)
+  await page.mouse.click(x(756), y(340))
+  await page.waitForFunction(
+    () => Number(document.querySelector('#box-position').textContent.split('Y ')[1]) < 290,
+  )
+  await boxAt(756, 340)
+  await page.waitForTimeout(800)
+  await page.mouse.move(x(756), y(340))
+  await page.mouse.down()
+  await page.mouse.move(x(410), y(120), { steps: 5 })
+  await boxAt(410, 120)
+  await page.mouse.up()
+  await boxAt(410, 340)
+  await at(14, 360)
+  console.log('Box impulse, mouse capture and ground collision passed')
   const mobile = await browser.newPage({
-    hasTouch: true,
     isMobile: true,
-    viewport: { width: 844, height: 390 },
-    deviceScaleFactor: 1,
+    hasTouch: true,
+    viewport: { width: 600, height: 380 },
   })
   mobile.on('pageerror', (e) => errors.push(e.message))
   await mobile.goto(url)
-  await mobile.getByText('Start adventure').tap()
-  await mobile.locator('.stick').waitFor()
-  const session = await mobile.context().newCDPSession(mobile)
-  const box = await mobile.locator('.stick').boundingBox()
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: box.x + box.width * 0.84, y: box.y + box.height * 0.5 }],
-  })
-  await mobile
-    .waitForFunction(() => document.querySelector('.prompt')?.textContent.includes('Talk'), null, {
-      timeout: 4000,
-    })
-    .catch(async (e) => {
-      await mobile.screenshot({ path: '.preview-touch.png' })
-      throw e
-    })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await mobile.locator('.talk').tap()
-  await mobile.locator('.dialogue').waitFor()
-  console.log('Emulated touch movement and interaction passed')
+  await mobile.locator('#status[data-state=running]').waitFor()
+  await mobile.locator('[data-action=dash]').tap()
+  await mobile.waitForFunction(
+    () => Number(document.querySelector('output').textContent.split(' ')[1]) > 144,
+    null,
+    { timeout: 4000 },
+  )
   assert.deepEqual(errors, [])
+  console.log('Static hosting, movement, pause, save/reload, restart and touch passed')
 } finally {
   await browser.close()
   server.closeAllConnections()

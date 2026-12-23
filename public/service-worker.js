@@ -1,4 +1,4 @@
-const prefix = 'emberwake-' + self.registration.scope
+const prefix = 'fault-' + self.registration.scope
 const cacheName = prefix + '-1'
 self.addEventListener('activate', (event) =>
   event.waitUntil(

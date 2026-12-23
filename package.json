@@ -1,5 +1,5 @@
 {
-  "name": "emberwake",
+  "name": "fault",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,12 +9,11 @@
     "test": "vitest run",
     "build": "node scripts/notices.mjs && vite build",
     "package": "npm run typecheck && npm test && npm run build && node scripts/package-build.mjs",
-    "art": "node scripts/art.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "source": "node scripts/source.mjs"
+    "source": "npm run docs && node scripts/source.mjs",
+    "docs": "node scripts/docs.mjs"
   },
   "dependencies": {
-    "@fontsource/black-han-sans": "^5.3.1",
     "phaser": "^3.90.0",
     "zod": "^4.6.7"
   },
@@ -23,7 +22,6 @@
     "eslint": "^10.17.0",
     "fflate": "^0.8.4",
     "playwright-core": "^1.66.1",
-    "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",

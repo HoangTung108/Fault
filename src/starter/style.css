@@ -1,0 +1,141 @@
+﻿* {
+  box-sizing: border-box;
+}
+body {
+  background: #090f16;
+  color: #e6eef3;
+  margin: 0;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+main {
+  width: min(94vw, 1060px);
+  margin: auto;
+  padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+}
+header,
+.bar,
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+h1 {
+  letter-spacing: 0.12em;
+  font: 900 24px monospace;
+}
+small,
+p,
+output {
+  color: #91a8b7;
+}
+#status,
+#notice,
+a {
+  color: #55e7bb;
+}
+#status:before {
+  content: '●';
+  margin-right: 8px;
+}
+#status[data-state='paused'] {
+  color: #ffc461;
+}
+section {
+  border: 1px solid #2a3947;
+  background: #111c26;
+}
+section .bar {
+  padding: 14px 20px;
+  border-bottom: 1px solid #2a3947;
+}
+#stage {
+  position: relative;
+  height: min(47vw, 58vh, 530px);
+  background: #0d151e;
+}
+#loading {
+  position: absolute;
+  inset: 40% 0;
+  text-align: center;
+}
+output {
+  white-space: pre;
+  font: 15px monospace;
+}
+main > .bar {
+  margin-top: 16px;
+}
+button {
+  font: 600 15px system-ui;
+  padding: 12px 18px;
+  border: 1px solid #384956;
+  border-radius: 5px;
+  color: inherit;
+  background: #182532;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+button:focus-visible,
+button:hover {
+  outline: 2px solid #55e7bb;
+}
+button:active,
+#pause {
+  background: #55e7bb;
+  color: #0d151e;
+}
+p {
+  font-size: 14px;
+}
+.controls {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 650px) {
+  .controls {
+    display: flex;
+    margin-top: 16px;
+  }
+  .controls button {
+    flex: 1;
+  }
+  button {
+    padding: 12px 9px;
+  }
+  p {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  header h1 {
+    margin: 4px;
+  }
+  #stage {
+    height: 45vh;
+  }
+  section .bar {
+    padding: 4px 10px;
+  }
+  main > .bar,
+  .controls {
+    margin-top: 6px;
+  }
+  p {
+    display: none;
+  }
+}
+#box-position,
+output {
+  font: 14px monospace;
+  white-space: pre;
+}
+#box-position {
+  color: #ffb75c;
+}
+output {
+  color: #55e7bb;
+}

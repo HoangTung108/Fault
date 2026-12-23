@@ -1,4 +1,4 @@
-﻿import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs'
 import { zipSync } from 'fflate'
 const files = {}
 for (const f of [
@@ -21,5 +21,5 @@ for (const folder of ['src', 'tests', 'scripts', 'public', 'docs'])
     if (lstatSync(key).isFile() && !key.split('/').some((p) => p.startsWith('.')))
       files[key] = readFileSync(key)
   }
-writeFileSync('emberwake-source.zip', zipSync(files, { level: 9 }))
+writeFileSync('fault-source.zip', zipSync(files, { level: 9 }))
 console.log(Object.keys(files).length + ' editable files')

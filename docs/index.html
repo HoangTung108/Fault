@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fault 2D — Tra cứu API TypeScript</title>
+    <style>
+      :root {
+        --ink: #142c34;
+        --teal: #006556;
+        --line: #cbdad8;
+        --paper: #f9fbfa;
+        --night: #102e35;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #df8234;
+        outline-offset: 3px;
+      }
+      .layout {
+        max-width: 1320px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+      aside {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 36px 24px;
+        overflow: auto;
+        border-right: 1px solid var(--line);
+        background: #eef4f2;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font: 900 22px monospace;
+        letter-spacing: 2px;
+        margin-bottom: 32px;
+      }
+      .brand:before {
+        content: 'F';
+        padding: 6px 9px;
+        background: var(--night);
+        color: #76e5c3;
+      }
+      label,
+      small {
+        font: bold 0.78rem/1.6 system-ui;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--teal);
+      }
+      input {
+        display: block;
+        font: inherit;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #8fa9a6;
+        background: white;
+        color: var(--ink);
+        border-radius: 5px;
+        margin: 6px 0;
+      }
+      output {
+        display: block;
+        font-size: 0.85rem;
+        color: #466160;
+        min-height: 2rem;
+      }
+      nav a {
+        display: block;
+        padding: 11px 6px;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      nav a:hover {
+        color: var(--teal);
+      }
+      main {
+        padding: 44px clamp(20px, 5vw, 76px) 90px;
+        min-width: 0;
+      }
+      header {
+        padding-bottom: 14px;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.15rem);
+        margin: 8px 0 20px;
+      }
+      section {
+        border-top: 3px solid var(--ink);
+        margin-top: 34px;
+        padding-top: 16px;
+      }
+      h2 {
+        font-size: 1.65rem;
+        margin: 4px 0 16px;
+      }
+      h3 {
+        font:
+          700 1.17rem/1.45 ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--teal);
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
+      }
+      article {
+        padding: 24px 0;
+        border-top: 1px solid var(--line);
+      }
+      article:target {
+        box-shadow: inset 4px 0 #da8539;
+        padding-left: 16px;
+      }
+      article,
+      section {
+        scroll-margin-top: 14px;
+      }
+      p {
+        margin: 10px 0;
+        max-width: 78ch;
+      }
+      code {
+        font:
+          0.94em/1.65 ui-monospace,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      p code {
+        color: var(--teal);
+      }
+      pre {
+        margin: 8px 0 14px;
+        background: #e6f1ed;
+        border-left: 3px solid var(--teal);
+        padding: 12px 16px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+      }
+      .example h3 {
+        font-family: system-ui, sans-serif;
+      }
+      .example pre {
+        background: var(--night);
+        color: #e0fff5;
+        border-left: 3px solid #5ee6bc;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 820px) {
+        .layout {
+          display: block;
+        }
+        aside {
+          position: static;
+          height: auto;
+          padding: 16px 20px;
+          border: 0;
+        }
+        .brand {
+          margin-bottom: 12px;
+        }
+        nav {
+          display: flex;
+          gap: 12px;
+          overflow: auto;
+        }
+        nav a {
+          white-space: nowrap;
+        }
+        main {
+          padding-top: 24px;
+        }
+        pre {
+          font-size: 0.9rem;
+        }
+      }
+      @media print {
+        .layout {
+          display: block;
+        }
+        aside {
+          display: none;
+        }
+        main {
+          padding: 0;
+        }
+        article {
+          break-inside: avoid;
+        }
+        .example pre {
+          background: white;
+          color: black;
+        }
+        section {
+          break-before: page;
+        }
+        body {
+          font-size: 11pt;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <div class="layout">
+      <aside>
+        <a class="brand" href="#top">FAULT 2D</a>
+        <label for="query">Tìm trong API</label>
+        <input id="query" type="search" placeholder="drag, lưu, Runtime…" autocomplete="off" />
+        <output id="result" aria-live="polite"></output>
+        <nav aria-label="Chương"><a href="#chapter-01">01 · Runtime và vòng đời</a><a href="#chapter-02">02 · Module và dữ liệu mỗi tick</a><a href="#chapter-03">03 · Chuột và kéo thả</a><a href="#chapter-04">04 · Bàn phím, tay cầm và thiết lập</a><a href="#chapter-05">05 · Sự kiện, trạng thái và vòng đời tài nguyên</a><a href="#chapter-06">06 · Nhân vật, sát thương và AI</a><a href="#chapter-07">07 · Túi đồ và nhiệm vụ</a><a href="#chapter-08">08 · Bản đồ, di chuyển và câu đố</a><a href="#chapter-09">09 · Lưu trữ và kiểm tra dữ liệu</a><a href="#chapter-10">10 · Âm thanh Web Audio</a><a href="#chapter-11">11 · Vector2, Mathf và Transform</a><a href="#chapter-12">12 · GameObject và Component</a><a href="#chapter-13">13 · Scene2D và thời gian</a><a href="#chapter-14">14 · Vật lý 2D và truy vấn</a></nav>
+      </aside>
+      <main>
+        <header>
+          <small>14 chương · 209 mục · 14 ví dụ</small>
+          <h1>Tra cứu API TypeScript</h1>
+          <p>Tra cứu theo tên hàm hoặc thao tác. Mỗi mục ghi cú pháp, kiểu trả về, tác dụng và trường hợp cần lưu ý. Các ví dụ độc lập dùng đường dẫn import tính từ thư mục docs. Khi đặt ví dụ ở nơi khác, chỉnh đường dẫn đến <code>src/api.ts</code>.</p><p>Thông số thời gian dùng giây, khoảng cách dùng pixel logic và chỉ số mảng bắt đầu từ 0. Dấu ? chỉ tham số tùy chọn. Giá trị sau dấu = là mặc định. Cú pháp rút gọn ghép cách gọi với kiểu trả về. Chép phần ví dụ để chạy trong TypeScript.</p>
+        </header>
+        <p hidden id="empty">
+          Không tìm thấy mục phù hợp. Thử tên hàm ngắn hơn hoặc nhấn Esc để xóa bộ lọc.
+        </p>
+        <section id="chapter-01"><h2>01 · Runtime và vòng đời</h2><p>Dùng <code>Runtime&lt;S, C, E&gt;</code> để điều phối trạng thái S, lệnh C và sự kiện E. Phaser truyền delta theo mili giây nên cần chia 1000 trước khi gọi frame.</p><article id="Runtime"><h3><a href="#Runtime">Runtime</a></h3><pre><code>new Runtime&lt;S, C, E&gt;(config: GameConfig&lt;S, C, E&gt;)</code></pre><p>Sắp xếp các module theo phụ thuộc trước khi khởi tạo. Ném Error nếu trùng id, thiếu phụ thuộc hoặc có chu trình. Tần số hoặc giới hạn bước sai gây RangeError.</p></article><article id="GameConfig"><h3><a href="#GameConfig">GameConfig</a></h3><pre><code>GameConfig&lt;S, C, E&gt; = { create: () =&gt; S, modules: readonly GameModule&lt;S, C, E&gt;[], hz?: number, maxSteps?: number }</code></pre><p>create tạo state mới cho mỗi phiên. hz mặc định 60. maxSteps mặc định 6 và phải là số nguyên dương an toàn. Mỗi khung giữ tối đa maxSteps / hz giây để tránh việc xử lý bù kéo dài.</p></article><article id="Status"><h3><a href="#Status">Status</a></h3><pre><code>type Status = 'idle' | 'running' | 'paused' | 'disposed'</code></pre><p>Phiên mới là idle. Sau start có thể chuyển giữa running và paused. stop đưa phiên về idle. disposed là trạng thái kết thúc.</p></article><article id="Runtime.status"><h3><a href="#Runtime.status">Runtime.status</a></h3><pre><code>runtime.status: Status</code></pre><p>Đọc trạng thái vòng đời, kể cả khi chưa khởi tạo hoặc đã hủy.</p></article><article id="Runtime.state"><h3><a href="#Runtime.state">Runtime.state</a></h3><pre><code>runtime.state: Readonly&lt;S&gt;</code></pre><p>Đọc trạng thái khi running hoặc paused. Truy cập ngoài phiên gây Error. Readonly chỉ áp dụng ở cấp ngoài. Đưa thay đổi qua lệnh và các pha mô phỏng.</p></article><article id="Runtime.start"><h3><a href="#Runtime.start">Runtime.start</a></h3><pre><code>runtime.start(): void</code></pre><p>Chỉ gọi ở idle. Tạo state, Bus và Scope riêng, chạy setup theo thứ tự phụ thuộc. Khi setup lỗi, runtime đóng scope rồi báo lỗi.</p></article><article id="Runtime.dispatch"><h3><a href="#Runtime.dispatch">Runtime.dispatch</a></h3><pre><code>runtime.dispatch(command: C): boolean</code></pre><p>Trả true khi đã xếp lệnh vào hàng đợi ở trạng thái running. Ngoài trạng thái này trả false. Lệnh phát sinh giữa một tick được xử lý từ tick kế tiếp. Không sửa đối tượng lệnh sau khi gửi.</p></article><article id="Runtime.frame"><h3><a href="#Runtime.frame">Runtime.frame</a></h3><pre><code>runtime.frame(seconds: number): void</code></pre><p>Trong running, chạy 0 hoặc nhiều tick cố định rồi gọi present một lần. Thứ tự mỗi tick là input → simulate → resolve. Số âm, NaN hoặc vô cực gây RangeError. Ngoài running, lời gọi được bỏ qua.</p></article><article id="Runtime.pause"><h3><a href="#Runtime.pause">Runtime.pause</a></h3><pre><code>runtime.pause(): void</code></pre><p>Khi đang chạy, chuyển sang paused, xóa lệnh chờ và thời gian tích lũy, sau đó gọi hook pause. Module điều khiển nên xóa trạng thái phím đang giữ.</p></article><article id="Runtime.resume"><h3><a href="#Runtime.resume">Runtime.resume</a></h3><pre><code>runtime.resume(): void</code></pre><p>Từ paused, chuyển sang running rồi gọi hook resume. Giữ nguyên state của phiên.</p></article><article id="Runtime.stop"><h3><a href="#Runtime.stop">Runtime.stop</a></h3><pre><code>runtime.stop(): void</code></pre><p>Bỏ phiên hiện hành, xóa hàng đợi và đóng scope. Không có tác dụng khi chưa có phiên.</p></article><article id="Runtime.restart"><h3><a href="#Runtime.restart">Runtime.restart</a></h3><pre><code>runtime.restart(): void</code></pre><p>Thực hiện stop rồi start. Hàm create quyết định dữ liệu ban đầu. Các instance module được dùng lại, vì vậy nên để dữ liệu theo phiên trong state.</p></article><article id="Runtime.dispose"><h3><a href="#Runtime.dispose">Runtime.dispose</a></h3><pre><code>runtime.dispose(): void</code></pre><p>Kết thúc phiên và chuyển sang disposed kể cả khi dọn tài nguyên gặp lỗi. Có thể gọi nhiều lần. Tạo Runtime mới nếu cần chạy lại.</p></article><article class="example" id="example-chapter-01"><h3>Ví dụ · Cộng điểm trong một tick</h3><pre><code>import { Runtime, type GameModule } from '../src/api'
+
+type State = { score: number }
+type Command = { points: number }
+type Event = { score: number }
+const scoring: GameModule&lt;State, Command, Event&gt; = {
+  id: 'score',
+  setup({ scope, events }) {
+    scope.own(events.on(e =&gt; console.log(e.score)))
+  },
+  input({ commands, state, events }) {
+    for (const c of commands) {
+      state.score += c.points
+      events.emit({ score: state.score })
+    }
+  }
+}
+const game = new Runtime&lt;State, Command, Event&gt;({
+  create: () =&gt; ({ score: 0 }), modules: [scoring]
+})
+game.start()
+game.dispatch({ points: 10 })
+game.frame(1 / 60) // In 10
+game.dispose()</code></pre></article></section><section id="chapter-02"><h2>02 · Module và dữ liệu mỗi tick</h2><p>Trong một pha, module được gọi sau các phụ thuộc của nó. Tất cả module hoàn thành input trước khi bắt đầu simulate. Các hook là đồng bộ và tùy chọn.</p><article id="GameModule"><h3><a href="#GameModule">GameModule</a></h3><pre><code>GameModule&lt;S, C, E&gt; = { id: string, requires?: readonly string[], ...hooks }</code></pre><p>id là tên duy nhất trong runtime. requires liệt kê id cần có. Đăng ký qua config.modules trước khi tạo Runtime.</p></article><article id="Context"><h3><a href="#Context">Context</a></h3><pre><code>Context&lt;S, E&gt; = { state: S, events: Bus&lt;E&gt;, scope: Scope }</code></pre><p>state là dữ liệu chung của phiên. events phát thông báo đồng bộ. scope quản lý các hàm dọn tài nguyên.</p></article><article id="Step"><h3><a href="#Step">Step</a></h3><pre><code>Step&lt;S, C, E&gt; = Context&lt;S, E&gt; &amp; { commands: readonly C[], dt: number, tick: number }</code></pre><p>commands là lô lệnh dùng chung cho ba pha. dt bằng 1 / hz. tick bắt đầu từ 0 và đặt lại sau restart.</p></article><article id="GameModule.setup"><h3><a href="#GameModule.setup">GameModule.setup</a></h3><pre><code>setup?(ctx: Context&lt;S, E&gt;): void</code></pre><p>Đăng ký listener và tài nguyên một lần cho mỗi phiên. Dùng ctx.scope.own để đăng ký hàm hủy.</p></article><article id="GameModule.pause"><h3><a href="#GameModule.pause">GameModule.pause</a></h3><pre><code>pause?(ctx: Context&lt;S, E&gt;): void</code></pre><p>Đặt lại các thao tác tạm thời như giữ phím, kéo chuột hoặc chuyển trạng thái âm thanh sang tạm dừng.</p></article><article id="GameModule.resume"><h3><a href="#GameModule.resume">GameModule.resume</a></h3><pre><code>resume?(ctx: Context&lt;S, E&gt;): void</code></pre><p>Khôi phục tài nguyên đã tạm dừng trước khi nhận tick mới.</p></article><article id="GameModule.input"><h3><a href="#GameModule.input">GameModule.input</a></h3><pre><code>input?(step: Step&lt;S, C, E&gt;): void</code></pre><p>Đọc lệnh theo thứ tự nhận. Chuyển thao tác thiết bị thành trạng thái điều khiển của tick.</p></article><article id="GameModule.simulate"><h3><a href="#GameModule.simulate">GameModule.simulate</a></h3><pre><code>simulate?(step: Step&lt;S, C, E&gt;): void</code></pre><p>Tính vận tốc, AI, bộ đếm và vị trí dự kiến theo step.dt.</p></article><article id="GameModule.resolve"><h3><a href="#GameModule.resolve">GameModule.resolve</a></h3><pre><code>resolve?(step: Step&lt;S, C, E&gt;): void</code></pre><p>Xử lý va chạm, giới hạn tọa độ và phát sự kiện sau khi mô phỏng.</p></article><article id="GameModule.present"><h3><a href="#GameModule.present">GameModule.present</a></h3><pre><code>present?(state: Readonly&lt;S&gt;, alpha: number, seconds: number): void</code></pre><p>Vẽ kết quả mỗi khung hình. seconds là thời lượng khung đầu vào, tính bằng giây. alpha là phần thời gian dư chia cho dt. Muốn nội suy, module cần giữ cả trạng thái trước và sau tick.</p></article><article class="example" id="example-chapter-02"><h3>Ví dụ · Bộ đếm thời gian</h3><pre><code>import type { GameModule } from '../src/api'
+
+export const clock: GameModule&lt;{ elapsed: number }, never, never&gt; = {
+  id: 'clock',
+  simulate({ state, dt }) { state.elapsed += dt },
+  present(state) { console.log(state.elapsed.toFixed(2)) }
+}</code></pre></article></section><section id="chapter-03"><h2>03 · Chuột và kéo thả</h2><p>Màn kiểm thử dùng nhấp trái để đi tới tọa độ X, kéo nhân vật để đổi X và Y. Cách xử lý đích đến, vùng bắt nhân vật và trọng lực nằm trong <code>src/starter/simulation.ts</code>.</p><article id="bindMouse"><h3><a href="#bindMouse">bindMouse</a></h3><pre><code>bindMouse(canvas: HTMLCanvasElement, size: { width: number, height: number }, emit: (command: MouseCommand) =&gt; void, options: { signal: AbortSignal, enabled: () =&gt; boolean, threshold?: number }): () =&gt; void</code></pre><p>canvas là phần tử nhận sự kiện. size là kích thước logic, ví dụ 960 × 480. emit nhận lệnh đã đổi từ tọa độ trình duyệt. enabled cho phép nhận thao tác. threshold mặc định 4 pixel CSS, tính theo khoảng cách từ điểm nhấn. Chỉ nhận nút trái của chuột.</p><p>Hàm trả về hủy thao tác hiện tại và giữ listener cho lần tiếp theo. Gọi abort() trên AbortController để gỡ các listener. Khi camera cuộn hoặc zoom, cần tự chuyển tọa độ canvas sang tọa độ thế giới. Con trỏ ra ngoài khung vẫn có thể cho giá trị âm hoặc lớn hơn size.</p></article><article id="MouseCommand"><h3><a href="#MouseCommand">MouseCommand</a></h3><pre><code>type MouseCommand = { type: 'click' | 'dragStart' | 'drag' | 'dragEnd', x: number, y: number } | { type: 'dragCancel' }</code></pre><p>Kiểm tra type trước khi đọc x, y. Một thao tác kéo không phát thêm click khi thả.</p></article><article id="MouseCommand.click"><h3><a href="#MouseCommand.click">MouseCommand.click</a></h3><pre><code>{ type: 'click', x, y }</code></pre><p>Nhả chuột khi chưa từng đạt ngưỡng kéo. x và y là tọa độ lúc nhả.</p></article><article id="MouseCommand.dragStart"><h3><a href="#MouseCommand.dragStart">MouseCommand.dragStart</a></h3><pre><code>{ type: 'dragStart', x, y }</code></pre><p>Phát một lần khi đạt ngưỡng. Tọa độ là điểm nhấn ban đầu, phù hợp để kiểm tra vật thể và ghi độ lệch giữa con trỏ với tâm vật thể.</p></article><article id="MouseCommand.drag"><h3><a href="#MouseCommand.drag">MouseCommand.drag</a></h3><pre><code>{ type: 'drag', x, y }</code></pre><p>Phát khi con trỏ di chuyển trong lúc kéo. Cộng độ lệch đã lưu để tránh vật thể nhảy về tâm con trỏ.</p></article><article id="MouseCommand.dragEnd"><h3><a href="#MouseCommand.dragEnd">MouseCommand.dragEnd</a></h3><pre><code>{ type: 'dragEnd', x, y }</code></pre><p>Điểm thả cuối cùng. Cập nhật vị trí lần cuối trước khi bỏ trạng thái kéo. Có thể nhận ngay sau dragStart nếu con trỏ đạt ngưỡng lúc nhả.</p></article><article id="MouseCommand.dragCancel"><h3><a href="#MouseCommand.dragCancel">MouseCommand.dragCancel</a></h3><pre><code>{ type: 'dragCancel' }</code></pre><p>Phát khi thao tác kéo đang hoạt động bị hủy, mất pointer capture, hoặc trình xử lý phát hiện enabled trả false. Xóa vật thể đang giữ. Gọi hàm hủy chủ động khi tạm dừng để khỏi chờ sự kiện tiếp theo.</p></article><article class="example" id="example-chapter-03"><h3>Ví dụ · Bắt chuột và dọn listener</h3><pre><code>import { bindMouse } from '../src/api'
+
+export function attach(canvas: HTMLCanvasElement) {
+  const controller = new AbortController()
+  const cancel = bindMouse(canvas, { width: 960, height: 480 }, command =&gt; {
+    if (command.type === 'dragCancel') return
+    console.log(command.type, command.x, command.y)
+  }, { signal: controller.signal, enabled: () =&gt; true, threshold: 4 })
+  return { cancel, dispose: () =&gt; controller.abort() }
+}</code></pre></article></section><section id="chapter-04"><h2>04 · Bàn phím, tay cầm và thiết lập</h2><p>Bắt cả keydown và keyup. Gọi poll trước khi đọc hành động rồi gọi end sau khi chuyển các thay đổi vào hàng đợi của runtime.</p><article id="Action"><h3><a href="#Action">Action</a></h3><pre><code>type Action = keyof typeof defaults</code></pre><p>Tên hành động chung cho thiết bị. Một hành động có thể được giữ bởi nhiều nguồn.</p></article><article id="defaults"><h3><a href="#defaults">defaults</a></h3><pre><code>defaults: Record&lt;Action, string&gt;</code></pre><p>Ánh xạ theo KeyboardEvent.code. left = KeyA, right = KeyD, jump = Space, run = ShiftLeft, dash = KeyK, attack = KeyJ, shoot = KeyL, talk = KeyE, bag = KeyI, pause = Escape.</p></article><article id="actions"><h3><a href="#actions">actions</a></h3><pre><code>actions: Action[]</code></pre><p>Danh sách khóa của defaults để dựng giao diện gán phím. Màn kiểm thử chỉ kết nối di chuyển, chạy, nhảy, lướt và tạm dừng.</p></article><article id="Settings"><h3><a href="#Settings">Settings</a></h3><pre><code>type Settings = z.infer&lt;typeof settings&gt;</code></pre><p>Kiểu cấu hình người chơi gồm ngôn ngữ, âm lượng, trợ năng, độ khó và keys. Các trường cấu hình cần được ứng dụng sử dụng để có hiệu lực.</p></article><article id="settings"><h3><a href="#settings">settings</a></h3><pre><code>settings.parse(value: unknown): Settings</code></pre><p>Schema Zod yêu cầu lang là en hoặc vi. volume, music, effects, flash từ 0 đến 100. scale, text, touch từ 75 đến 150. difficulty từ 0 đến 2. Các giá trị số phải nguyên. keys phải đủ hành động, mã không trùng, gồm 1–32 chữ cái ASCII hoặc chữ số. Dùng safeParse khi cần kiểm tra lỗi mà không ném ngoại lệ.</p></article><article id="initial"><h3><a href="#initial">initial</a></h3><pre><code>initial(): Settings</code></pre><p>Tạo cấu hình mới với bản sao keys độc lập. Mặc định tiếng Anh, volume 60, music 45, effects 75, difficulty 1 và tỷ lệ 100%.</p></article><article id="mapKey"><h3><a href="#mapKey">mapKey</a></h3><pre><code>mapKey(code: string, keys: Settings['keys']): Action | undefined</code></pre><p>Ưu tiên cấu hình đã gán rồi mới xét ArrowLeft, ArrowRight và ArrowUp tương ứng trái, phải, nhảy. Nếu không khớp, lúc chạy có thể nhận undefined.</p></article><article id="InputContext"><h3><a href="#InputContext">InputContext</a></h3><pre><code>type InputContext = 'play' | 'menu' | 'pause' | 'dialogue'</code></pre><p>play đọc hành động gameplay. Các ngữ cảnh còn lại chuyển thao tác điều hướng cho callback navigate.</p></article><article id="Command"><h3><a href="#Command">Command</a></h3><pre><code>type Command = 'next' | 'prev' | 'accept' | 'back'</code></pre><p>Lệnh điều hướng của Input. Kiểu lệnh C của Runtime do dự án tự định nghĩa.</p></article><article id="Input"><h3><a href="#Input">Input</a></h3><pre><code>new Input(prefs: Settings, navigate: (command: Command) =&gt; void, player = 0)</code></pre><p>Khởi tạo ở menu. player là chỉ số tay cầm trong navigator.getGamepads(). prefs và player có thể đọc trực tiếp. Tạo instance riêng cho từng người chơi.</p></article><article id="Input.context"><h3><a href="#Input.context">Input.context</a></h3><pre><code>input.context: InputContext</code></pre><p>Ngữ cảnh hiện tại. Dùng set khi chuyển ngữ cảnh để xóa các phím cũ.</p></article><article id="Input.held"><h3><a href="#Input.held">Input.held</a></h3><pre><code>input.held: Map&lt;string, Action&gt;</code></pre><p>Ánh xạ mã nguồn đến hành động đang giữ. Dùng down để kiểm tra theo hành động.</p></article><article id="Input.pressed"><h3><a href="#Input.pressed">Input.pressed</a></h3><pre><code>input.pressed: Set&lt;Action&gt;</code></pre><p>Hành động vừa chuyển từ không có nguồn giữ sang có nguồn giữ. Đọc trước end().</p></article><article id="Input.released"><h3><a href="#Input.released">Input.released</a></h3><pre><code>input.released: Set&lt;Action&gt;</code></pre><p>Hành động vừa mất nguồn giữ cuối cùng. Một lần nhấn rất nhanh có thể xuất hiện trong cả pressed và released.</p></article><article id="Input.capture"><h3><a href="#Input.capture">Input.capture</a></h3><pre><code>input.capture?: (code: string) =&gt; void</code></pre><p>Gán callback để thu mã phím khi đổi cấu hình. Đặt lại undefined sau khi thu để tiếp tục xử lý bình thường.</p></article><article id="Input.set"><h3><a href="#Input.set">Input.set</a></h3><pre><code>input.set(context: InputContext): void</code></pre><p>Chuyển ngữ cảnh và xóa held, pressed, released kể cả khi truyền lại ngữ cảnh cũ.</p></article><article id="Input.press"><h3><a href="#Input.press">Input.press</a></h3><pre><code>input.press(id: string, a: Action): void</code></pre><p>Ghi nhận một nguồn nhấn, ví dụ touch-1. Nhả id trước khi dùng lại cho hành động khác.</p></article><article id="Input.up"><h3><a href="#Input.up">Input.up</a></h3><pre><code>input.up(id: string): void</code></pre><p>Nhả nguồn theo id. Nếu không còn nguồn giữ hành động tương ứng, hành động đi vào released.</p></article><article id="Input.down"><h3><a href="#Input.down">Input.down</a></h3><pre><code>input.down(a: Action): boolean</code></pre><p>Trả true nếu còn ít nhất một nguồn đang giữ hành động.</p></article><article id="Input.key"><h3><a href="#Input.key">Input.key</a></h3><pre><code>input.key(e: KeyboardEvent): void</code></pre><p>Nhận cả keydown và keyup. Bỏ qua keydown kèm Ctrl, Meta hoặc Alt. Ngoài play, các phím mũi tên và Escape điều hướng. Bàn phím dùng Enter trên nút HTML có focus để xác nhận.</p></article><article id="Input.poll"><h3><a href="#Input.poll">Input.poll</a></h3><pre><code>input.poll(): void</code></pre><p>Đọc tay cầm một lần mỗi khung. Các nút 0–5 lần lượt là jump, dash, attack, talk, run, shoot. Nút 8 mở túi, 9 tạm dừng. Stick trái hoặc D-pad điều hướng. Rút tay cầm sẽ nhả các nguồn tương ứng ở lần poll tiếp theo.</p></article><article id="Input.end"><h3><a href="#Input.end">Input.end</a></h3><pre><code>input.end(): void</code></pre><p>Xóa pressed và released sau khi xử lý, giữ nguyên held.</p></article><article id="Input.clear"><h3><a href="#Input.clear">Input.clear</a></h3><pre><code>input.clear(): void</code></pre><p>Xóa cả ba tập trạng thái hành động. Dùng khi mất focus để tránh giữ phím ngoài ý muốn.</p></article><article class="example" id="example-chapter-04"><h3>Ví dụ · Nhiều nguồn giữ cùng một phím</h3><pre><code>import { Input, initial } from '../src/api'
+const input = new Input(initial(), console.log)
+input.set('play')
+input.press('KeyA', 'left')
+input.press('touch-1', 'left')
+input.up('KeyA')
+console.log(input.down('left')) // true
+input.up('touch-1')
+console.log(input.released.has('left')) // true
+input.end()</code></pre></article></section><section id="chapter-05"><h2>05 · Sự kiện, trạng thái và vòng đời tài nguyên</h2><article id="Machine"><h3><a href="#Machine">Machine</a></h3><pre><code>new Machine&lt;S extends string&gt;(state: S, edges?: Partial&lt;Record&lt;S, readonly S[]&gt;&gt;)</code></pre><p>Cung cấp trạng thái đầu và bảng đích hợp lệ theo trạng thái nguồn. Nếu bỏ edges, tất cả chuyển đổi đều được phép. Khi có bảng, trạng thái thiếu trong bảng không có đường đi ra.</p></article><article id="Machine.state"><h3><a href="#Machine.state">Machine.state</a></h3><pre><code>machine.state: S</code></pre><p>Đọc trạng thái hiện tại. Gọi go thay vì gán trực tiếp để áp dụng kiểm tra cạnh.</p></article><article id="Machine.go"><h3><a href="#Machine.go">Machine.go</a></h3><pre><code>machine.go(next: S): boolean</code></pre><p>Trả true khi trạng thái thay đổi, false nếu đã ở next. Ném Error khi chuyển trái với edges.</p></article><article id="Bus"><h3><a href="#Bus">Bus</a></h3><pre><code>new Bus&lt;E&gt;()</code></pre><p>Tạo kênh sự kiện đồng bộ cho dữ liệu E. Mỗi instance có tập listener riêng.</p></article><article id="Bus.on"><h3><a href="#Bus.on">Bus.on</a></h3><pre><code>bus.on(f: (event: E) =&gt; void): () =&gt; boolean</code></pre><p>Đăng ký hàm và trả về hàm hủy. Hủy trả true nếu listener đã được xóa. Đăng ký cùng tham chiếu hàm hai lần chỉ tạo một listener.</p></article><article id="Bus.emit"><h3><a href="#Bus.emit">Bus.emit</a></h3><pre><code>bus.emit(event: E): void</code></pre><p>Gọi các listener ngay tại nơi phát. Lỗi trong listener được truyền về bên gọi và có thể ngắt các listener sau.</p></article><article id="Bus.size"><h3><a href="#Bus.size">Bus.size</a></h3><pre><code>bus.size: number</code></pre><p>Số listener hiện tại. So sánh trước và sau khi đóng phiên để phát hiện đăng ký bị sót.</p></article><article id="Scope"><h3><a href="#Scope">Scope</a></h3><pre><code>new Scope()</code></pre><p>Nhóm các hàm dọn tài nguyên theo vòng đời. Runtime tạo sẵn một scope cho mỗi phiên.</p></article><article id="Scope.own"><h3><a href="#Scope.own">Scope.own</a></h3><pre><code>scope.own(...jobs: (() =&gt; unknown)[]): void</code></pre><p>Ghi nhận một hoặc nhiều hàm dọn. Truyền chính hàm cần gọi khi đóng, ví dụ giá trị trả về từ bus.on.</p></article><article id="Scope.close"><h3><a href="#Scope.close">Scope.close</a></h3><pre><code>scope.close(): void</code></pre><p>Gọi từng hàm theo thứ tự ngược đăng ký. Tiếp tục dọn nếu một hàm ném lỗi đồng bộ rồi ném AggregateError. Không chờ Promise. Gọi lại không chạy lại các hàm đã dọn.</p></article><article id="Pool"><h3><a href="#Pool">Pool</a></h3><pre><code>new Pool&lt;T extends { active: boolean }&gt;(n: number, make: () =&gt; T)</code></pre><p>Tạo trước n phần tử bằng make. Mỗi lần make cần trả về một đối tượng riêng với active ban đầu bằng false.</p></article><article id="Pool.all"><h3><a href="#Pool.all">Pool.all</a></h3><pre><code>pool.all: T[]</code></pre><p>Danh sách đối tượng dùng lại. Duyệt phần tử active để cập nhật. Đặt active = false khi trả đối tượng về pool.</p></article><article id="Pool.take"><h3><a href="#Pool.take">Pool.take</a></h3><pre><code>pool.take(): T | undefined</code></pre><p>Chọn phần tử chưa hoạt động đầu tiên và đặt active = true. Nếu hết chỗ, trả undefined. Bên gọi cần đặt lại các trường còn sót của lần dùng trước.</p></article><article id="clamp"><h3><a href="#clamp">clamp</a></h3><pre><code>clamp(x: number, a: number, b: number): number</code></pre><p>Chặn x trong khoảng đóng từ a đến b. Truyền a nhỏ hơn hoặc bằng b.</p></article><article class="example" id="example-chapter-05"><h3>Ví dụ · Hủy đăng ký và trả đạn về pool</h3><pre><code>import { Bus, Machine, Pool, Scope } from '../src/api'
+const mode = new Machine&lt;'idle' | 'fire'&gt;('idle', { idle: ['fire'], fire: ['idle'] })
+const pool = new Pool&lt;{ active: boolean, x: number }&gt;(4, () =&gt; ({ active: false, x: 0 }))
+const events = new Bus&lt;number&gt;()
+const scope = new Scope()
+scope.own(events.on(x =&gt; {
+  const shot = pool.take()
+  if (shot) shot.x = x
+}))
+if (mode.go('fire')) events.emit(24)
+pool.all[0].active = false
+scope.close()
+console.log(events.size) // 0</code></pre></article></section><section id="chapter-06"><h2>06 · Nhân vật, sát thương và AI</h2><article id="rules"><h3><a href="#rules">rules</a></h3><pre><code>rules.step, rules.gravity, rules.walk, rules.run, rules.jump, rules.dash, rules.weapons, rules.camera, rules.limits</code></pre><p>Cấu hình chung được Zod kiểm tra khi nạp module. Mặc định mỗi bước 1/60 giây, trọng lực 720 px/s², đi 91 px/s, chạy 146 px/s, nhảy 292 px/s. Xem đầy đủ trong src/modules/tuning.ts. Các giá trị camera và giới hạn chỉ có hiệu lực khi được module sử dụng.</p></article><article id="Controls"><h3><a href="#Controls">Controls</a></h3><pre><code>interface Controls { readonly pressed: ReadonlySet&lt;string&gt;, down(action: 'left' | 'right' | 'run' | 'jump'): boolean }</code></pre><p>Dữ liệu tối thiểu để move đọc trạng thái nhấn và giữ. pressed còn nhận dash. Có thể dùng instance Input hoặc đối tượng giả cho kiểm thử.</p></article><article id="Motion"><h3><a href="#Motion">Motion</a></h3><pre><code>type Motion = 'idle' | 'walk' | 'rise' | 'fall' | 'dash' | 'strike' | 'hurt' | 'dead'</code></pre><p>Trạng thái chuyển động. Đọc hero.mode.state để đồng bộ hoạt ảnh với mô phỏng.</p></article><article id="Hero"><h3><a href="#Hero">Hero</a></h3><pre><code>type Hero = ReturnType&lt;typeof player&gt;</code></pre><p>Chứa vị trí chân x, y, vận tốc vx, vy, hướng dir, trạng thái ground, energy, health, mode và các bộ đếm. Trục Y tăng từ trên xuống.</p></article><article id="player"><h3><a href="#player">player</a></h3><pre><code>player(x: number, y: number, hp: number): Hero</code></pre><p>Khởi tạo nhân vật với số máu hp, vận tốc bằng 0 và trạng thái chạm đất. Khi sinh trên không, đặt ground = false.</p></article><article id="move"><h3><a href="#move">move</a></h3><pre><code>move(p: Hero, input: Controls, dt: number): void</code></pre><p>Cập nhật vận tốc, năng lượng, hướng, nhảy, lướt và bộ đếm trực tiếp lên p. Bên gọi tích phân vị trí bằng vận tốc nhân dt, rồi giải quyết va chạm và đặt ground.</p></article><article id="Team"><h3><a href="#Team">Team</a></h3><pre><code>type Team = 'player' | 'hostile' | 'world'</code></pre><p>Phe của chủ thể gây hoặc nhận sát thương. Hai bên cùng phe không gây mất máu qua Health.hit.</p></article><article id="Damage"><h3><a href="#Damage">Damage</a></h3><pre><code>interface Damage { team: Team, power: number, kind: 'impact' | 'fire' | 'spike', direction: number }</code></pre><p>team là phe tấn công, power là sát thương gốc. kind và direction là thông tin cho hệ thống hiệu ứng hoặc đẩy lùi. Health.hit chỉ dùng team và power.</p></article><article id="Health"><h3><a href="#Health">Health</a></h3><pre><code>new Health(hp: number, team: Team)</code></pre><p>Tạo thành phần máu với đồng hồ miễn sát thương bằng 0. Truyền hp dương hữu hạn.</p></article><article id="Health.hp"><h3><a href="#Health.hp">Health.hp</a></h3><pre><code>health.hp: number</code></pre><p>Máu còn lại. Khi bằng 0, hệ thống gameplay tự quyết định chết, hồi sinh hoặc loại thực thể.</p></article><article id="Health.team"><h3><a href="#Health.team">Health.team</a></h3><pre><code>health.team: Team</code></pre><p>Phe của thực thể nhận sát thương, chỉ đọc sau khởi tạo.</p></article><article id="Health.immune"><h3><a href="#Health.immune">Health.immune</a></h3><pre><code>health.immune: number</code></pre><p>Thời gian miễn sát thương còn lại tính theo giây. Hệ thống người chơi cần giảm mỗi tick. Hàm think đã giảm bộ đếm của kẻ địch.</p></article><article id="Health.hit"><h3><a href="#Health.hit">Health.hit</a></h3><pre><code>health.hit(d: Damage, crit = false): number</code></pre><p>Trả lượng máu thực tế bị trừ, tối đa bằng hp. Chí mạng nhân đôi power. Trả 0 khi cùng phe, đã hết máu, đang miễn sát thương hoặc power không dương hữu hạn. Khi trúng đòn, miễn sát thương trong rules.iframes cho người chơi và 0,15 giây cho phe khác.</p></article><article id="enemyTypes"><h3><a href="#enemyTypes">enemyTypes</a></h3><pre><code>enemyTypes: readonly ['melee', 'ranged', 'flying']</code></pre><p>Danh sách định danh loại địch hợp lệ.</p></article><article id="Enemy"><h3><a href="#Enemy">Enemy</a></h3><pre><code>type Enemy = typeof enemyTypes[number]</code></pre><p>Kiểu tên loại địch dùng làm khóa tra cấu hình và tham số spawn.</p></article><article id="enemies"><h3><a href="#enemies">enemies</a></h3><pre><code>enemies[type: Enemy]</code></pre><p>Mỗi cấu hình có hp, speed, reach, aggro, cooldown và damage. Khoảng cách tính theo pixel logic, hồi chiêu tính theo giây.</p></article><article id="AI"><h3><a href="#AI">AI</a></h3><pre><code>type AI = 'idle' | 'patrol' | 'alert' | 'chase' | 'attack' | 'retreat' | 'hurt' | 'stunned' | 'dead'</code></pre><p>Trạng thái hành vi. Hệ thống chiến đấu chịu trách nhiệm đặt hurt, stunned hoặc dead và ngừng gọi think khi địch chết.</p></article><article id="Foe"><h3><a href="#Foe">Foe</a></h3><pre><code>type Foe = ReturnType&lt;typeof spawn&gt;</code></pre><p>Đối tượng địch gồm vị trí, home, alt, cấu hình spec, hướng, timer, cool, mode và health.</p></article><article id="spawn"><h3><a href="#spawn">spawn</a></h3><pre><code>spawn(type: Enemy, x: number, y: number, scale: number): Foe</code></pre><p>Tạo địch ở vị trí cho trước. scale là hệ số máu dương. Máu ban đầu bằng hp cấu hình nhân scale rồi làm tròn lên.</p></article><article id="think"><h3><a href="#think">think</a></h3><pre><code>think(f: Foe, p: Hero, dt: number, visible: boolean): true | undefined</code></pre><p>Cập nhật vị trí, trạng thái và bộ đếm của f. visible do hệ thống tầm nhìn cung cấp. Trả true khi có thể ra đòn, còn lại trả undefined. Bên gọi tạo đạn hoặc áp sát thương và kiểm tra va chạm.</p></article><article class="example" id="example-chapter-06"><h3>Ví dụ · Cập nhật chuyển động và trừ máu</h3><pre><code>import { player, move, rules, spawn, think } from '../src/api'
+const hero = player(100, 360, rules.hp)
+const enemy = spawn('melee', 112, 360, 1)
+const dt = rules.step
+move(hero, { pressed: new Set(['jump']), down: a =&gt; a === 'jump' }, dt)
+hero.x += hero.vx * dt
+hero.y += hero.vy * dt
+hero.health.immune = Math.max(0, hero.health.immune - dt)
+if (think(enemy, hero, dt, true)) {
+  hero.health.hit({ team: 'hostile', power: enemy.spec.damage, kind: 'impact', direction: enemy.dir })
+}</code></pre></article></section><section id="chapter-07"><h2>07 · Túi đồ và nhiệm vụ</h2><article id="Stack"><h3><a href="#Stack">Stack</a></h3><pre><code>Stack&lt;I extends string&gt; = { readonly id: I, readonly count: number }</code></pre><p>Một chồng vật phẩm. Ô trống có giá trị null. I là tập tên vật phẩm của dự án.</p></article><article id="Inventory"><h3><a href="#Inventory">Inventory</a></h3><pre><code>new Inventory&lt;I extends string&gt;(limits: Readonly&lt;Record&lt;I, number&gt;&gt;, size: number)</code></pre><p>limits quy định số lượng tối đa mỗi chồng theo id. size là số ô. Các giá trị phải là số nguyên dương an toàn, nếu sai sẽ có RangeError.</p></article><article id="Inventory.changed"><h3><a href="#Inventory.changed">Inventory.changed</a></h3><pre><code>inventory.changed: Bus&lt;void&gt;</code></pre><p>Phát khi túi đồ thay đổi thành công. Trong listener, đọc lại snapshot để cập nhật giao diện.</p></article><article id="Inventory.snapshot"><h3><a href="#Inventory.snapshot">Inventory.snapshot</a></h3><pre><code>inventory.snapshot(): (Stack&lt;I&gt; | null)[]</code></pre><p>Trả bản sao sâu của tất cả ô theo đúng thứ tự để hiển thị hoặc lưu.</p></article><article id="Inventory.restore"><h3><a href="#Inventory.restore">Inventory.restore</a></h3><pre><code>inventory.restore(data: unknown): void</code></pre><p>Kiểm tra độ dài, id, số lượng nguyên dương và giới hạn chồng trước khi thay dữ liệu. Ném Error nếu dữ liệu sai. Khi thành công sẽ phát changed.</p></article><article id="Inventory.count"><h3><a href="#Inventory.count">Inventory.count</a></h3><pre><code>inventory.count(id: I): number</code></pre><p>Cộng số lượng của id trong mọi ô. Trả 0 khi chưa có vật phẩm đó.</p></article><article id="Inventory.add"><h3><a href="#Inventory.add">Inventory.add</a></h3><pre><code>inventory.add(id: I): boolean</code></pre><p>Thêm một đơn vị vào chồng còn chỗ đầu tiên hoặc ô trống đầu tiên. Trả false nếu id lạ hoặc hết chỗ.</p></article><article id="Inventory.use"><h3><a href="#Inventory.use">Inventory.use</a></h3><pre><code>inventory.use(i: number, apply: (id: I) =&gt; boolean): boolean</code></pre><p>Gọi apply cho vật phẩm ở ô i. Chỉ trừ một đơn vị khi apply trả true. Ô trống hoặc hiệu ứng bị từ chối trả false.</p></article><article id="Inventory.remove"><h3><a href="#Inventory.remove">Inventory.remove</a></h3><pre><code>inventory.remove(i: number): boolean</code></pre><p>Bỏ một đơn vị. Khi hết chồng, ô trở về null. Trả false nếu không có vật phẩm.</p></article><article id="Inventory.move"><h3><a href="#Inventory.move">Inventory.move</a></h3><pre><code>inventory.move(i: number, j: number, split = false): boolean</code></pre><p>Đổi chỗ hai ô hoặc chuyển cả chồng sang ô trống. Khi split là true, chuyển một nửa làm tròn xuống vào ô trống. Trả false nếu nguồn trống, đích sai, trùng ô hoặc không thể tách.</p></article><article id="Objective"><h3><a href="#Objective">Objective</a></h3><pre><code>interface Objective { complete(): boolean, reward(): boolean }</code></pre><p>complete kiểm tra điều kiện hiện tại. reward chỉ trả true sau khi cấp thưởng thành công. Giữ complete không có tác dụng phụ vì hàm được gọi lại trước khi nhận.</p></article><article id="QuestState"><h3><a href="#QuestState">QuestState</a></h3><pre><code>type QuestState = 'new' | 'active' | 'ready' | 'done'</code></pre><p>Nhiệm vụ mới, đang thực hiện, đủ điều kiện nhận thưởng và đã nhận thưởng.</p></article><article id="Quest"><h3><a href="#Quest">Quest</a></h3><pre><code>new Quest(objective: Objective, state: QuestState = 'new')</code></pre><p>Gắn điều kiện và phần thưởng. Truyền state đã kiểm tra để khôi phục từ bản lưu.</p></article><article id="Quest.state"><h3><a href="#Quest.state">Quest.state</a></h3><pre><code>quest.state: QuestState</code></pre><p>Đọc trạng thái hiện tại để hiển thị hoặc lưu.</p></article><article id="Quest.accept"><h3><a href="#Quest.accept">Quest.accept</a></h3><pre><code>quest.accept(): void</code></pre><p>Chỉ kích hoạt từ new và kiểm tra ngay điều kiện đã có.</p></article><article id="Quest.check"><h3><a href="#Quest.check">Quest.check</a></h3><pre><code>quest.check(): void</code></pre><p>Đánh giá lại mục tiêu. Có thể chuyển từ ready về active nếu không còn đủ điều kiện. Không tác động khi new hoặc done.</p></article><article id="Quest.claim"><h3><a href="#Quest.claim">Quest.claim</a></h3><pre><code>quest.claim(): boolean</code></pre><p>Kiểm tra lại mục tiêu và thực hiện reward nếu ready. Khi thành công chuyển sang done và trả true. Nếu túi đầy và reward trả false, có thể thử lại sau.</p></article><article class="example" id="example-chapter-07"><h3>Ví dụ · Hoàn thành nhiệm vụ bằng vật phẩm</h3><pre><code>import { Inventory, Quest } from '../src/api'
+const bag = new Inventory({ coin: 20, key: 1 }, 4)
+const quest = new Quest({
+  complete: () =&gt; bag.count('coin') &gt;= 2,
+  reward: () =&gt; bag.add('key')
+})
+const off = bag.changed.on(() =&gt; quest.check())
+quest.accept()
+bag.add('coin')
+bag.add('coin')
+console.log(quest.claim(), quest.claim(), bag.count('key')) // true false 1
+off()</code></pre></article></section><section id="chapter-08"><h2>08 · Bản đồ, di chuyển và câu đố</h2><article id="tileSchema"><h3><a href="#tileSchema">tileSchema</a></h3><pre><code>tileSchema.parse(value: unknown)</code></pre><p>Kiểm tra bản đồ hữu hạn có ô 16 × 16, rộng 1–2048 cột, cao 1–256 hàng và ít nhất một tileset có tên. Mỗi layer cần name và mảng data với ID nguyên 0–3. Cần một layer Ground có đủ width × height phần tử. Dùng safeParse nếu muốn nhận kết quả kiểm tra thay vì ngoại lệ.</p></article><article id="Surface"><h3><a href="#Surface">Surface</a></h3><pre><code>type Surface = { x: number, y: number, width: number, height: number, oneWay: boolean }</code></pre><p>Hình chữ nhật va chạm lấy góc trên trái làm gốc. oneWay báo nền chỉ va chạm một chiều. Module vật lý quyết định cách chặn.</p></article><article id="surfaces"><h3><a href="#surfaces">surfaces</a></h3><pre><code>surfaces(data: number[], width: number): Surface[]</code></pre><p>Đổi mảng ID theo hàng thành các hình chữ nhật 16 × 16. width là số cột. ID 0 là ô trống, 1 và 2 là ô đặc, 3 là nền một chiều.</p></article><article id="Point"><h3><a href="#Point">Point</a></h3><pre><code>type Point = { x: number, y: number }</code></pre><p>Cặp tọa độ hoặc vector hai chiều.</p></article><article id="overhead"><h3><a href="#overhead">overhead</a></h3><pre><code>overhead(position: Point, axis: Point, speed: number, seconds: number, open: (x: number, y: number) =&gt; boolean): void</code></pre><p>Sửa trực tiếp position. Giới hạn độ dài vector đầu vào ở 1 để không tăng tốc khi đi chéo. Kiểm tra đích trên trục X rồi trục Y qua open. Chia nhỏ bước khi chuyển động nhanh qua vật cản mỏng.</p></article><article id="aim"><h3><a href="#aim">aim</a></h3><pre><code>aim(from: Point, to: Point, speed: number): { vx: number, vy: number }</code></pre><p>Tính vận tốc hướng từ from tới to với độ lớn speed. Với hai điểm trùng nhau, kiểm tra khoảng cách trước khi gọi nếu muốn đứng yên.</p></article><article id="tapTarget"><h3><a href="#tapTarget">tapTarget</a></h3><pre><code>tapTarget(x: number, y: number, columns: number, rows: number, cellSize: number): number</code></pre><p>Đổi tọa độ cục bộ thành chỉ số ô theo hàng, chặn về biên khi vượt bảng. Dùng số hàng, số cột và kích thước ô dương.</p></article><article id="PushBoard"><h3><a href="#PushBoard">PushBoard</a></h3><pre><code>new PushBoard(width: number, height: number, actor: number, walls: Set&lt;number&gt;, boxes: Set&lt;number&gt;, goals: Set&lt;number&gt;)</code></pre><p>Tạo bảng đẩy hộp. Ô được đánh số bằng y × width + x. Cung cấp trạng thái ban đầu hợp lệ. Bảng dùng trực tiếp các Set truyền vào và cập nhật boxes khi đẩy.</p></article><article id="PushBoard.step"><h3><a href="#PushBoard.step">PushBoard.step</a></h3><pre><code>board.step(dx: number, dy: number): boolean</code></pre><p>Di chuyển đúng một ô ngang hoặc dọc. Trả false nếu sai hướng, vượt biên, vướng tường hoặc phải đẩy hai hộp. Bước thành công được ghi vào lịch sử.</p></article><article id="PushBoard.undo"><h3><a href="#PushBoard.undo">PushBoard.undo</a></h3><pre><code>board.undo(): boolean</code></pre><p>Khôi phục người chơi và hộp của bước thành công gần nhất. Trả false khi hết lịch sử.</p></article><article id="PushBoard.solved"><h3><a href="#PushBoard.solved">PushBoard.solved</a></h3><pre><code>board.solved: boolean</code></pre><p>True khi có ít nhất một đích và tất cả đích đều có hộp.</p></article><article class="example" id="example-chapter-08"><h3>Ví dụ · Dùng tọa độ chuột và giải một lượt đẩy</h3><pre><code>import { PushBoard, tapTarget, surfaces, aim } from '../src/api'
+const goal = tapTarget(34, 2, 3, 1, 16)
+const board = new PushBoard(3, 1, 0, new Set(), new Set([1]), new Set([goal]))
+console.log(board.step(1, 0), board.solved) // true true
+console.log(board.undo(), board.actor) // true 0
+console.log(surfaces([0, 1, 3], 3).length) // 2
+console.log(aim({ x: 0, y: 0 }, { x: 1, y: 0 }, 80)) // vx = 80, vy = 0</code></pre></article></section><section id="chapter-09"><h2>09 · Lưu trữ và kiểm tra dữ liệu</h2><article id="Store"><h3><a href="#Store">Store</a></h3><pre><code>interface Store { read(key: string): Promise&lt;string | null&gt;, write(key: string, value: string): Promise&lt;void&gt; }</code></pre><p>Hợp đồng lưu chuỗi bất đồng bộ. Có thể triển khai bằng bộ nhớ, IndexedDB hoặc dịch vụ riêng. Khóa chưa có phải trả null.</p></article><article id="Codec"><h3><a href="#Codec">Codec</a></h3><pre><code>interface Codec&lt;T&gt; { parse(value: unknown): T }</code></pre><p>Xác thực dữ liệu và trả đúng kiểu T. Ném lỗi khi không hợp lệ. Có thể dùng schema Zod hoặc chuyển phiên bản cũ trước khi kiểm tra phiên bản mới.</p></article><article id="LocalStore"><h3><a href="#LocalStore">LocalStore</a></h3><pre><code>new LocalStore()</code></pre><p>Adapter dùng localStorage của origin hiện tại. Quyền truy cập bị chặn hoặc vượt hạn mức có thể làm Promise bị từ chối.</p></article><article id="LocalStore.read"><h3><a href="#LocalStore.read">LocalStore.read</a></h3><pre><code>store.read(key: string): Promise&lt;string | null&gt;</code></pre><p>Đọc chuỗi gốc. Trả null nếu khóa không tồn tại.</p></article><article id="LocalStore.write"><h3><a href="#LocalStore.write">LocalStore.write</a></h3><pre><code>store.write(key: string, value: string): Promise&lt;void&gt;</code></pre><p>Ghi đè chuỗi tại key. Dùng Repository nếu cần kiểm tra cấu trúc, slot và bản sao.</p></article><article id="Repository"><h3><a href="#Repository">Repository</a></h3><pre><code>new Repository&lt;T&gt;(store: Store, namespace: string, codec: Codec&lt;T&gt;, fresh: () =&gt; T)</code></pre><p>namespace gồm chữ ASCII, số, dấu gạch ngang hoặc gạch dưới. Ví dụ namespace demo với slot 2 dùng khóa demo.2 và demo.2.bak. Mỗi instance có hàng đợi ghi riêng. Dùng chung instance nếu nhiều nơi cùng ghi một slot.</p></article><article id="Repository.encode"><h3><a href="#Repository.encode">Repository.encode</a></h3><pre><code>repo.encode(data: T): string</code></pre><p>Gọi codec.parse rồi chuyển thành JSON. Chuỗi phải có độ dài không quá 1.048.576 đơn vị UTF-16 theo String.length. Dữ liệu không hợp lệ hoặc không thể tuần tự hóa gây lỗi.</p></article><article id="Repository.decode"><h3><a href="#Repository.decode">Repository.decode</a></h3><pre><code>repo.decode(raw: string): T</code></pre><p>Kiểm tra chiều dài, đọc JSON và xác thực qua codec. Bắt ngoại lệ khi nhập tệp ngoài.</p></article><article id="Repository.save"><h3><a href="#Repository.save">Repository.save</a></h3><pre><code>repo.save(data: T, slot = 1): Promise&lt;void&gt;</code></pre><p>Slot là số nguyên an toàn từ 1. Ghi bản chính rồi ghi cùng nội dung vào bản sao. Đây là bản sao của lần lưu hiện tại, không lưu lịch sử phiên bản. Dùng await và bắt lỗi ghi.</p></article><article id="Repository.load"><h3><a href="#Repository.load">Repository.load</a></h3><pre><code>repo.load(slot = 1): Promise&lt;T&gt;</code></pre><p>Chờ các lần ghi trước. Đọc bản chính rồi bản sao nếu thiếu hoặc không giải mã được. Nếu cả hai không dùng được, trả fresh đã qua codec. Lỗi I/O của Store vẫn truyền về nơi gọi.</p></article><article class="example" id="example-chapter-09"><h3>Ví dụ · Lưu và đọc trong bộ nhớ</h3><pre><code>import { Repository, type Store } from '../src/api'
+import { z } from 'zod'
+
+const memory = new Map&lt;string, string&gt;()
+const store: Store = {
+  async read(key) { return memory.get(key) ?? null },
+  async write(key, value) { memory.set(key, value) }
+}
+const schema = z.object({ score: z.int().nonnegative() })
+const repo = new Repository(store, 'demo', schema, () =&gt; ({ score: 0 }))
+await repo.save({ score: 125 }, 2)
+console.log((await repo.load(2)).score) // 125
+console.log((await repo.load(1)).score) // 0</code></pre></article></section><section id="chapter-10"><h2>10 · Âm thanh Web Audio</h2><article id="Sound"><h3><a href="#Sound">Sound</a></h3><pre><code>new Sound(prefs: Settings, tracks: readonly [readonly number[], readonly number[]] = [[], []], interval = 0.4)</code></pre><p>tracks gồm hai dãy tần số Hz cho menu và gameplay. Giá trị không dương tạo khoảng nghỉ. interval là số giây giữa các nốt. Mặc định cả hai dãy trống. Dùng một instance cho mỗi phiên âm thanh.</p></article><article id="Sound.unlock"><h3><a href="#Sound.unlock">Sound.unlock</a></h3><pre><code>sound.unlock(): void</code></pre><p>Gọi từ thao tác người dùng để tạo hoặc tiếp tục AudioContext. Khi Web Audio không dùng được, game vẫn có thể tiếp tục mà không phát tiếng.</p></article><article id="Sound.mix"><h3><a href="#Sound.mix">Sound.mix</a></h3><pre><code>sound.mix(game?: boolean, paused?: boolean): void</code></pre><p>game bằng true chọn kênh gameplay, false chọn menu. paused bằng true yêu cầu tạm dừng AudioContext. Tham số bỏ qua giữ giá trị hiện tại. Gọi lại sau khi đổi mute, volume, music hoặc effects trên prefs.</p></article><article id="Sound.fx"><h3><a href="#Sound.fx">Sound.fx</a></h3><pre><code>sound.fx(hz = 610, x = 0): void</code></pre><p>Phát hiệu ứng ngắn từ nhóm tám giọng. hz là tần số. x được chặn từ −1 bên trái tới 1 bên phải, 0 ở giữa.</p></article><article id="Sound.tick"><h3><a href="#Sound.tick">Sound.tick</a></h3><pre><code>sound.tick(): void</code></pre><p>Gọi mỗi khung hình. Bộ lập lịch dùng đồng hồ AudioContext để phát nốt kế tiếp khi đến hạn.</p></article><article id="Sound.destroy"><h3><a href="#Sound.destroy">Sound.destroy</a></h3><pre><code>sound.destroy(): void</code></pre><p>Yêu cầu đóng AudioContext và xóa các kênh, giọng, bộ đếm nhịp. Gọi khi kết thúc vòng đời ứng dụng âm thanh.</p></article><article class="example" id="example-chapter-10"><h3>Ví dụ · Phát hiệu ứng khi nhấn nút</h3><pre><code>import { Sound, initial } from '../src/api'
+export function attachAudio(button: HTMLButtonElement) {
+  const sound = new Sound(initial())
+  const play = () =&gt; {
+    sound.unlock()
+    sound.fx(660, 0)
+  }
+  button.addEventListener('click', play)
+  return () =&gt; {
+    button.removeEventListener('click', play)
+    sound.destroy()
+  }
+}</code></pre></article></section><section id="chapter-11"><h2>11 · Vector2, Mathf và Transform</h2><p>Fault dùng pixel logic, trục Y hướng xuống và góc theo độ. Các phép toán Vector2 trả vector mới. Transform hỗ trợ tỉ lệ đồng nhất trên hai trục.</p><article id="Mathf"><h3><a href="#Mathf">Mathf</a></h3><pre><code>Mathf.clamp01(value), Mathf.lerp(a, b, t), Mathf.moveTowards(a, b, maxDelta)</code></pre><p>Nhóm hàm tĩnh cho số thực. Gọi trực tiếp trên lớp.</p></article><article id="Mathf.clamp01"><h3><a href="#Mathf.clamp01">Mathf.clamp01</a></h3><pre><code>Mathf.clamp01(value: number): number</code></pre><p>Chặn giá trị vào khoảng từ 0 đến 1.</p></article><article id="Mathf.lerp"><h3><a href="#Mathf.lerp">Mathf.lerp</a></h3><pre><code>Mathf.lerp(a: number, b: number, t: number): number</code></pre><p>Nội suy từ a đến b với t được chặn trong khoảng 0–1.</p></article><article id="Mathf.moveTowards"><h3><a href="#Mathf.moveTowards">Mathf.moveTowards</a></h3><pre><code>Mathf.moveTowards(a: number, b: number, maxDelta: number): number</code></pre><p>Tiến từ a tới b tối đa maxDelta, không vượt đích. Bước âm gây RangeError.</p></article><article id="Vector2"><h3><a href="#Vector2">Vector2</a></h3><pre><code>new Vector2(x = 0, y = 0)</code></pre><p>Tạo cặp tọa độ chỉ đọc. Truyền số hữu hạn cho x và y.</p></article><article id="Vector2.magnitude"><h3><a href="#Vector2.magnitude">Vector2.magnitude</a></h3><pre><code>v.magnitude: number</code></pre><p>Độ dài Euclid của vector.</p></article><article id="Vector2.normalized"><h3><a href="#Vector2.normalized">Vector2.normalized</a></h3><pre><code>v.normalized: Vector2</code></pre><p>Cùng hướng, độ dài 1. Đầu vào bằng 0 trả vector 0.</p></article><article id="Vector2.add"><h3><a href="#Vector2.add">Vector2.add</a></h3><pre><code>v.add(other: Point): Vector2</code></pre><p>Cộng tọa độ theo từng trục.</p></article><article id="Vector2.sub"><h3><a href="#Vector2.sub">Vector2.sub</a></h3><pre><code>v.sub(other: Point): Vector2</code></pre><p>Trừ tọa độ theo từng trục.</p></article><article id="Vector2.scale"><h3><a href="#Vector2.scale">Vector2.scale</a></h3><pre><code>v.scale(value: number): Vector2</code></pre><p>Nhân cả hai thành phần với value.</p></article><article id="Vector2.rotate"><h3><a href="#Vector2.rotate">Vector2.rotate</a></h3><pre><code>v.rotate(degrees: number): Vector2</code></pre><p>Xoay quanh gốc. Góc dương quay theo chiều kim đồng hồ trên màn hình của Fault.</p></article><article id="Vector2.dot"><h3><a href="#Vector2.dot">Vector2.dot</a></h3><pre><code>Vector2.dot(a: Point, b: Point): number</code></pre><p>Tích vô hướng, dùng để tính thành phần vận tốc theo pháp tuyến va chạm.</p></article><article id="Vector2.distance"><h3><a href="#Vector2.distance">Vector2.distance</a></h3><pre><code>Vector2.distance(a: Point, b: Point): number</code></pre><p>Khoảng cách giữa hai điểm.</p></article><article id="Vector2.lerp"><h3><a href="#Vector2.lerp">Vector2.lerp</a></h3><pre><code>Vector2.lerp(a: Point, b: Point, t: number): Vector2</code></pre><p>Nội suy từng trục với t giới hạn trong khoảng 0–1.</p></article><article id="Transform"><h3><a href="#Transform">Transform</a></h3><pre><code>new Transform()</code></pre><p>Tạo hệ tọa độ 2D ở gốc, góc 0 và tỉ lệ 1. Mỗi GameObject đã có sẵn một transform.</p></article><article id="Transform.localPosition"><h3><a href="#Transform.localPosition">Transform.localPosition</a></h3><pre><code>transform.localPosition: Vector2</code></pre><p>Vị trí trong hệ tọa độ của cha.</p></article><article id="Transform.localRotation"><h3><a href="#Transform.localRotation">Transform.localRotation</a></h3><pre><code>transform.localRotation: number</code></pre><p>Góc tương đối so với cha, tính bằng độ.</p></article><article id="Transform.parent"><h3><a href="#Transform.parent">Transform.parent</a></h3><pre><code>transform.parent: Transform | null</code></pre><p>Đọc cha trực tiếp. Dùng setParent để thay đổi.</p></article><article id="Transform.localScale"><h3><a href="#Transform.localScale">Transform.localScale</a></h3><pre><code>transform.localScale: number</code></pre><p>Tỉ lệ cục bộ dương hữu hạn. Gán 0, số âm hoặc vô cực gây RangeError.</p></article><article id="Transform.worldScale"><h3><a href="#Transform.worldScale">Transform.worldScale</a></h3><pre><code>transform.worldScale: number</code></pre><p>Tích tỉ lệ trên toàn bộ chuỗi cha.</p></article><article id="Transform.rotation"><h3><a href="#Transform.rotation">Transform.rotation</a></h3><pre><code>transform.rotation: number</code></pre><p>Đọc hoặc đặt góc trong thế giới. Khi gán, góc cục bộ được tính lại.</p></article><article id="Transform.position"><h3><a href="#Transform.position">Transform.position</a></h3><pre><code>transform.position: Vector2</code></pre><p>Đọc hoặc gán vị trí thế giới. Khi có cha, hệ thống tự chuyển sang tọa độ cục bộ.</p></article><article id="Transform.transformPoint"><h3><a href="#Transform.transformPoint">Transform.transformPoint</a></h3><pre><code>transform.transformPoint(local: Vector2): Vector2</code></pre><p>Chuyển điểm cục bộ ra thế giới theo thứ tự tỉ lệ, xoay và dịch chuyển.</p></article><article id="Transform.inverseTransformPoint"><h3><a href="#Transform.inverseTransformPoint">Transform.inverseTransformPoint</a></h3><pre><code>transform.inverseTransformPoint(world: Vector2): Vector2</code></pre><p>Đổi điểm thế giới về tọa độ cục bộ.</p></article><article id="Transform.setParent"><h3><a href="#Transform.setParent">Transform.setParent</a></h3><pre><code>transform.setParent(parent: Transform | null, worldPositionStays = true): void</code></pre><p>Gán cha hoặc truyền null để tách. Mặc định giữ vị trí, góc và tỉ lệ thế giới. Truyền false để giữ thông số cục bộ. Chu trình bị từ chối. Quan hệ này chỉ truyền biến đổi hình học.</p></article><article id="Transform.translate"><h3><a href="#Transform.translate">Transform.translate</a></h3><pre><code>transform.translate(delta: Vector2): void</code></pre><p>Dịch chuyển theo trục thế giới.</p></article><article class="example" id="example-chapter-11"><h3>Ví dụ · Gắn điểm phát đạn lên nhân vật</h3><pre><code>import { Transform, Vector2 } from '../src/api'
+const hero = new Transform()
+hero.position = new Vector2(100, 80)
+const muzzle = new Transform()
+muzzle.setParent(hero, false)
+muzzle.localPosition = new Vector2(20, 0)
+hero.rotation = 90
+console.log(muzzle.position) // x = 100, y = 100
+muzzle.setParent(null) // Giữ vị trí thế giới</code></pre></article></section><section id="chapter-12"><h2>12 · GameObject và Component</h2><p>Mỗi GameObject chứa một Transform và các Component. Kế thừa Component để viết hành vi. Fault gọi các hook bằng tên camelCase, không cần Unity Editor.</p><article id="GameObject"><h3><a href="#GameObject">GameObject</a></h3><pre><code>new GameObject(name: string, tag = 'Untagged')</code></pre><p>Tạo đối tượng độc lập có tên và nhãn. Dùng scene.create để tự tham gia vòng lặp của Scene2D.</p></article><article id="GameObject.transform"><h3><a href="#GameObject.transform">GameObject.transform</a></h3><pre><code>obj.transform: Transform</code></pre><p>Transform riêng của đối tượng, luôn tồn tại.</p></article><article id="GameObject.activeSelf"><h3><a href="#GameObject.activeSelf">GameObject.activeSelf</a></h3><pre><code>obj.activeSelf: boolean</code></pre><p>True khi đối tượng được bật và chưa bị hủy. Không kế thừa trạng thái bật của cha hình học.</p></article><article id="GameObject.destroyed"><h3><a href="#GameObject.destroyed">GameObject.destroyed</a></h3><pre><code>obj.destroyed: boolean</code></pre><p>True sau khi gọi destroy.</p></article><article id="GameObject.setActive"><h3><a href="#GameObject.setActive">GameObject.setActive</a></h3><pre><code>obj.setActive(value: boolean): void</code></pre><p>Bật hoặc tắt xử lý của toàn bộ component. Giữ nguyên lựa chọn enabled riêng của từng component.</p></article><article id="GameObject.addComponent"><h3><a href="#GameObject.addComponent">GameObject.addComponent</a></h3><pre><code>obj.addComponent(ComponentClass, ...args): T</code></pre><p>Khởi tạo lớp T kế thừa Component, truyền các đối số vào constructor, gắn chủ sở hữu rồi chạy awake. Nếu hook khởi tạo ném lỗi, đối tượng bị hủy để dọn các thành phần liên quan.</p></article><article id="GameObject.getComponent"><h3><a href="#GameObject.getComponent">GameObject.getComponent</a></h3><pre><code>obj.getComponent(ComponentClass): T | undefined</code></pre><p>Tìm instance đầu tiên phù hợp kể cả khi bị tắt. Trả undefined nếu thiếu.</p></article><article id="GameObject.destroy"><h3><a href="#GameObject.destroy">GameObject.destroy</a></h3><pre><code>obj.destroy(): void</code></pre><p>Hủy ngay một lần, dọn component theo thứ tự ngược đăng ký và tách transform khỏi cha. Lỗi dọn dẹp được gộp thành AggregateError.</p></article><article id="Component"><h3><a href="#Component">Component</a></h3><pre><code>class MyScript extends Component</code></pre><p>Lớp nền trừu tượng. Các hook đều tùy chọn. Truy cập gameObject từ awake trở đi.</p></article><article id="Component.gameObject"><h3><a href="#Component.gameObject">Component.gameObject</a></h3><pre><code>component.gameObject: GameObject</code></pre><p>Đối tượng sở hữu. Truy cập trước khi gắn hoặc sau khi tách gây lỗi.</p></article><article id="Component.transform"><h3><a href="#Component.transform">Component.transform</a></h3><pre><code>component.transform: Transform</code></pre><p>Truy cập nhanh transform của chủ sở hữu.</p></article><article id="Component.enabled"><h3><a href="#Component.enabled">Component.enabled</a></h3><pre><code>component.enabled: boolean</code></pre><p>Bật hoặc tắt riêng component bằng phép gán.</p></article><article id="Component.isActiveAndEnabled"><h3><a href="#Component.isActiveAndEnabled">Component.isActiveAndEnabled</a></h3><pre><code>component.isActiveAndEnabled: boolean</code></pre><p>Cho biết component đang hoạt động trên một đối tượng đang bật.</p></article><article id="Component.awake"><h3><a href="#Component.awake">Component.awake</a></h3><pre><code>awake?(): void</code></pre><p>Chạy một lần ngay khi gắn, trước onEnable, kể cả khi đối tượng đang tắt.</p></article><article id="Component.onEnable"><h3><a href="#Component.onEnable">Component.onEnable</a></h3><pre><code>onEnable?(): void</code></pre><p>Chạy mỗi lần trạng thái hiệu lực chuyển sang hoạt động.</p></article><article id="Component.start"><h3><a href="#Component.start">Component.start</a></h3><pre><code>start?(): void</code></pre><p>Chạy một lần trước pha cập nhật đầu tiên khi component hoạt động.</p></article><article id="Component.fixedUpdate"><h3><a href="#Component.fixedUpdate">Component.fixedUpdate</a></h3><pre><code>fixedUpdate?(time: Time): void</code></pre><p>Chạy mỗi bước mô phỏng trước khi tích phân vật lý. Dùng cho lực và vận tốc.</p></article><article id="Component.update"><h3><a href="#Component.update">Component.update</a></h3><pre><code>update?(time: Time): void</code></pre><p>Chạy một lần mỗi khung hiển thị, kể cả khi chưa đủ thời gian cho bước vật lý.</p></article><article id="Component.lateUpdate"><h3><a href="#Component.lateUpdate">Component.lateUpdate</a></h3><pre><code>lateUpdate?(time: Time): void</code></pre><p>Chạy sau nhóm update. Phù hợp với đối tượng bám theo mục tiêu.</p></article><article id="Component.onDisable"><h3><a href="#Component.onDisable">Component.onDisable</a></h3><pre><code>onDisable?(): void</code></pre><p>Chạy khi mất trạng thái hoạt động, kể cả khi hủy một component đang bật.</p></article><article id="Component.onDestroy"><h3><a href="#Component.onDestroy">Component.onDestroy</a></h3><pre><code>onDestroy?(): void</code></pre><p>Chạy khi chủ sở hữu bị hủy. Dùng để hủy đăng ký sự kiện và giải phóng tài nguyên ngoài scene.</p></article><article class="example" id="example-chapter-12"><h3>Ví dụ · Tạo component xoay theo thời gian</h3><pre><code>import { Component, Scene2D, type Time } from '../src/api'
+class Spin extends Component {
+  update(time: Time) {
+    this.transform.rotation += 90 * time.deltaTime
+  }
+}
+const scene = new Scene2D()
+const obj = scene.create('rotor')
+const spin = obj.addComponent(Spin)
+scene.update(0.5)
+console.log(obj.transform.rotation) // 45
+spin.enabled = false
+scene.dispose()</code></pre></article></section><section id="chapter-13"><h2>13 · Scene2D và thời gian</h2><p>Đăng ký sceneModule trước module hiển thị. Tạo Scene2D mới trong create của mỗi phiên. Khi runtime đã điều phối scene, không gọi fixedUpdate hoặc update lần thứ hai.</p><article id="Time"><h3><a href="#Time">Time</a></h3><pre><code>Time = { deltaTime: number, fixedDeltaTime: number, frameCount: number, fixedTime: number }</code></pre><p>Đồng hồ chỉ đọc của từng scene, đơn vị giây. deltaTime là thời lượng pha hiện hành. fixedDeltaTime là bước vật lý gần nhất. fixedTime cộng dồn các bước. frameCount đếm số lần update. Các giá trị khởi đầu bằng 0. Chép từng số nếu cần lưu lịch sử.</p></article><article id="Scene2D"><h3><a href="#Scene2D">Scene2D</a></h3><pre><code>new Scene2D()</code></pre><p>Quản lý danh sách GameObject, đồng hồ và Physics2D riêng.</p></article><article id="Scene2D.physics"><h3><a href="#Scene2D.physics">Scene2D.physics</a></h3><pre><code>scene.physics: Physics2D</code></pre><p>Thế giới vật lý gắn với các đối tượng trong scene.</p></article><article id="Scene2D.time"><h3><a href="#Scene2D.time">Scene2D.time</a></h3><pre><code>scene.time: Time</code></pre><p>Tham chiếu tới đồng hồ hiện tại.</p></article><article id="Scene2D.create"><h3><a href="#Scene2D.create">Scene2D.create</a></h3><pre><code>scene.create(name: string, tag = 'Untagged'): GameObject</code></pre><p>Tạo và đăng ký đối tượng. Ném lỗi nếu scene đã dispose.</p></article><article id="Scene2D.find"><h3><a href="#Scene2D.find">Scene2D.find</a></h3><pre><code>scene.find(name: string): GameObject | undefined</code></pre><p>Trả đối tượng đang hoạt động đầu tiên có tên khớp chính xác.</p></article><article id="Scene2D.fixedUpdate"><h3><a href="#Scene2D.fixedUpdate">Scene2D.fixedUpdate</a></h3><pre><code>scene.fixedUpdate(dt: number): void</code></pre><p>Nhận số giây dương hữu hạn. Tăng đồng hồ cố định, chạy component, mô phỏng vật lý và loại đối tượng đã hủy.</p></article><article id="Scene2D.update"><h3><a href="#Scene2D.update">Scene2D.update</a></h3><pre><code>scene.update(seconds: number): void</code></pre><p>Nhận số giây hữu hạn không âm. Cập nhật đồng hồ khung hình, gọi update rồi lateUpdate.</p></article><article id="Scene2D.dispose"><h3><a href="#Scene2D.dispose">Scene2D.dispose</a></h3><pre><code>scene.dispose(): void</code></pre><p>Hủy mọi đối tượng theo thứ tự ngược tạo. Sau đó scene ngừng cập nhật và không nhận thêm đối tượng.</p></article><article id="sceneModule"><h3><a href="#sceneModule">sceneModule</a></h3><pre><code>sceneModule&lt;S extends { scene: Scene2D }, C, E&gt;(): GameModule&lt;S, C, E&gt;</code></pre><p>Tạo module có id scene2d. Nối pha simulate với fixedUpdate, present với update và đóng scene qua Scope khi restart, stop hoặc dispose. Runtime tạm dừng cả hai pha khi pause.</p></article><article class="example" id="example-chapter-13"><h3>Ví dụ · Đăng ký scene trong Runtime</h3><pre><code>import { Runtime, sceneModule, Scene2D } from '../src/api'
+type State = { scene: Scene2D }
+const game = new Runtime&lt;State, never, never&gt;({
+  create: () =&gt; ({ scene: new Scene2D() }),
+  modules: [sceneModule&lt;State, never, never&gt;()],
+  hz: 60
+})
+game.start()
+game.frame(1 / 30)
+console.log(game.state.scene.time.frameCount) // 1 khung, 2 bước vật lý
+game.dispose()</code></pre></article></section><section id="chapter-14"><h2>14 · Vật lý 2D và truy vấn</h2><p>Mỗi đối tượng dùng tối đa một Rigidbody2D và một BoxCollider2D. Hộp song song với trục thế giới (AABB). Bộ giải rời rạc xét từng cặp hộp một lượt mỗi bước. Vật quá nhanh có thể xuyên qua nền mỏng. Dùng bước nhỏ và kiểm thử theo tốc độ thực tế.</p><article id="Rigidbody2D"><h3><a href="#Rigidbody2D">Rigidbody2D</a></h3><pre><code>new Rigidbody2D(mass = 1)</code></pre><p>Gắn bằng addComponent. Khối lượng phải dương hữu hạn. Không có Rigidbody2D thì collider là vật cản tĩnh.</p></article><article id="Rigidbody2D.linearVelocity"><h3><a href="#Rigidbody2D.linearVelocity">Rigidbody2D.linearVelocity</a></h3><pre><code>body.linearVelocity: Vector2</code></pre><p>Vận tốc theo trục thế giới, đơn vị px/s.</p></article><article id="Rigidbody2D.gravityScale"><h3><a href="#Rigidbody2D.gravityScale">Rigidbody2D.gravityScale</a></h3><pre><code>body.gravityScale: number</code></pre><p>Hệ số nhân trọng lực, mặc định 1. Đặt 0 để bỏ trọng lực.</p></article><article id="Rigidbody2D.isKinematic"><h3><a href="#Rigidbody2D.isKinematic">Rigidbody2D.isKinematic</a></h3><pre><code>body.isKinematic: boolean</code></pre><p>Khi true, mã ứng dụng điều khiển vị trí. Vật không chịu lực hoặc hiệu chỉnh va chạm. Đặt vận tốc về 0 khi bắt đầu kéo nếu muốn thả từ trạng thái đứng yên.</p></article><article id="Rigidbody2D.restitution"><h3><a href="#Rigidbody2D.restitution">Rigidbody2D.restitution</a></h3><pre><code>body.restitution: number</code></pre><p>Độ nảy mặc định 0. Khi va chạm, chọn giá trị lớn hơn của các vật động và chặn trong 0–1.</p></article><article id="Rigidbody2D.addForce"><h3><a href="#Rigidbody2D.addForce">Rigidbody2D.addForce</a></h3><pre><code>body.addForce(force: Vector2, mode: 'force' | 'impulse' = 'force'): void</code></pre><p>force cộng lực cho bước kế tiếp rồi xóa. impulse đổi vận tốc ngay theo xung lượng chia khối lượng. Vật kinematic bỏ qua cả hai chế độ.</p></article><article id="Rigidbody2D.integrate"><h3><a href="#Rigidbody2D.integrate">Rigidbody2D.integrate</a></h3><pre><code>body.integrate(gravity: Vector2, dt: number): void</code></pre><p>Tính gia tốc, cập nhật vận tốc rồi dịch vị trí theo dt. Physics2D đã gọi hàm này trong simulate.</p></article><article id="BoxCollider2D"><h3><a href="#BoxCollider2D">BoxCollider2D</a></h3><pre><code>new BoxCollider2D(size: Vector2)</code></pre><p>Kích thước đầy đủ theo X và Y, hai chiều dương hữu hạn. Cạnh hộp không xoay. Góc transform có ảnh hưởng tới vị trí offset.</p></article><article id="BoxCollider2D.offset"><h3><a href="#BoxCollider2D.offset">BoxCollider2D.offset</a></h3><pre><code>box.offset: Vector2</code></pre><p>Độ lệch tâm trong tọa độ cục bộ, mặc định bằng 0.</p></article><article id="BoxCollider2D.isTrigger"><h3><a href="#BoxCollider2D.isTrigger">BoxCollider2D.isTrigger</a></h3><pre><code>box.isTrigger: boolean</code></pre><p>True để nhận sự kiện chồng lấn mà không đẩy hai vật ra khỏi nhau.</p></article><article id="BoxCollider2D.center"><h3><a href="#BoxCollider2D.center">BoxCollider2D.center</a></h3><pre><code>box.center: Vector2</code></pre><p>Tâm thế giới sau khi áp dụng transform cho offset.</p></article><article id="BoxCollider2D.halfSize"><h3><a href="#BoxCollider2D.halfSize">BoxCollider2D.halfSize</a></h3><pre><code>box.halfSize: Vector2</code></pre><p>Nửa kích thước sau khi nhân worldScale.</p></article><article id="BoxCollider2D.contains"><h3><a href="#BoxCollider2D.contains">BoxCollider2D.contains</a></h3><pre><code>box.contains(point: Vector2): boolean</code></pre><p>Kiểm tra một điểm trong hoặc trên cạnh hộp. Dùng để chọn vật khi kéo chuột.</p></article><article id="Physics2D"><h3><a href="#Physics2D">Physics2D</a></h3><pre><code>new Physics2D(objects: readonly GameObject[])</code></pre><p>Tạo bộ mô phỏng tham chiếu danh sách đối tượng đã cấp. Nếu dùng Scene2D, truy cập scene.physics.</p></article><article id="Physics2D.gravity"><h3><a href="#Physics2D.gravity">Physics2D.gravity</a></h3><pre><code>physics.gravity: Vector2</code></pre><p>Gia tốc mặc định (0, 720) px/s², hướng xuống.</p></article><article id="Physics2D.contacts"><h3><a href="#Physics2D.contacts">Physics2D.contacts</a></h3><pre><code>physics.contacts: Bus&lt;Contact2D&gt;</code></pre><p>Đăng ký bằng on, giữ hàm trả về để hủy. Thông báo phát sau khi giải các cặp va chạm.</p></article><article id="Contact2D"><h3><a href="#Contact2D">Contact2D</a></h3><pre><code>Contact2D = { a: BoxCollider2D, b: BoxCollider2D, phase: 'enter' | 'stay' | 'exit', trigger: boolean }</code></pre><p>enter khi bắt đầu tiếp xúc, stay khi tiếp tục chạm và exit khi tách. Cả hai hộp phải còn hoạt động để nhận exit. trigger đúng khi ít nhất một hộp là vùng kích hoạt.</p></article><article id="Physics2D.overlapPoint"><h3><a href="#Physics2D.overlapPoint">Physics2D.overlapPoint</a></h3><pre><code>physics.overlapPoint(point: Vector2): BoxCollider2D | undefined</code></pre><p>Trả hộp đang bật đầu tiên chứa điểm, theo thứ tự đăng ký. Bao gồm cả trigger.</p></article><article id="Physics2D.raycast"><h3><a href="#Physics2D.raycast">Physics2D.raycast</a></h3><pre><code>physics.raycast(origin: Vector2, direction: Vector2, distance = Infinity): RaycastHit2D | undefined</code></pre><p>Tìm hộp gần nhất dọc hướng đã chuẩn hóa. Tia bắt đầu trong hộp cho khoảng cách 0. Hướng bằng 0, khoảng cách âm hoặc không trúng trả undefined.</p></article><article id="RaycastHit2D"><h3><a href="#RaycastHit2D">RaycastHit2D</a></h3><pre><code>RaycastHit2D = { collider: BoxCollider2D, point: Vector2, distance: number }</code></pre><p>Hộp trúng tia, điểm trúng trong thế giới và khoảng cách tính theo pixel logic.</p></article><article id="Physics2D.simulate"><h3><a href="#Physics2D.simulate">Physics2D.simulate</a></h3><pre><code>physics.simulate(dt: number): void</code></pre><p>Tích phân các vật động, xử lý chồng lấn và phát sự kiện. dt phải dương hữu hạn. Scene2D tự gọi một lần mỗi bước cố định.</p></article><article class="example" id="example-chapter-14"><h3>Ví dụ · Thả hộp xuống nền và dò bằng tia</h3><pre><code>import { Scene2D, Vector2, Rigidbody2D, BoxCollider2D } from '../src/api'
+const scene = new Scene2D()
+const ground = scene.create('ground')
+ground.transform.position = new Vector2(100, 200)
+ground.addComponent(BoxCollider2D, new Vector2(200, 20))
+const box = scene.create('box')
+box.transform.position = new Vector2(100, 50)
+box.addComponent(BoxCollider2D, new Vector2(20, 20))
+box.addComponent(Rigidbody2D)
+const off = scene.physics.contacts.on(e =&gt; {
+  if (e.phase === 'enter') console.log('Chạm nền')
+})
+for (let i = 0; i &lt; 60; i++) scene.fixedUpdate(1 / 60)
+const hit = scene.physics.raycast(new Vector2(100, 0), new Vector2(0, 1))
+console.log(hit?.collider.gameObject.name) // box
+off()
+scene.dispose()</code></pre></article></section>
+        <a href="#top">↑ Về đầu trang</a>
+      </main>
+    </div>
+    <script>
+      const field = document.querySelector('input')
+      const normalize = (s) =>
+        s
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replaceAll('đ', 'd')
+      const cards = Array.from(document.querySelectorAll('article'), (el) => ({
+        el,
+        text: normalize(el.innerText + ' ' + el.parentElement.querySelector('h2').textContent),
+      }))
+      function filter() {
+        const words = normalize(field.value.trim()).split(/\s+/)
+        let count = 0
+        for (const { el, text } of cards) {
+          el.hidden = !words.every((word) => text.includes(word))
+          if (!el.hidden) count++
+        }
+        for (const section of document.querySelectorAll('section')) {
+          section.hidden = !section.querySelector('article:not([hidden])')
+          document.querySelector('nav a[href="#' + section.id + '"]').hidden = section.hidden
+        }
+        document.querySelector('header').hidden = !!field.value.trim()
+        document.querySelector('output').textContent =
+          count + ' / ' + cards.length + ' mục và ví dụ'
+        document.querySelector('#empty').hidden = !!count
+      }
+      field.oninput = () => {
+        filter()
+        window.scrollTo(0, 0)
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          field.value = ''
+          filter()
+          field.focus()
+        }
+        if (event.key === '/' && document.activeElement !== field) {
+          event.preventDefault()
+          field.focus()
+          field.select()
+        }
+      })
+      filter()
+    </script>
+  </body>
+</html>
